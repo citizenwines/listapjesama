@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Setlista" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <title>Setlista — Repertoar & Akordi</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --chord: #fbbf24;
+      --cue: #34d399;
+      --danger: #f87171;
+      --radius: 12px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      height: 100%; overscroll-behavior-y: contain;
+    }
+    body { display: flex; flex-direction: column; }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .status-pill {
+      font-size: 0.72rem; padding: 3px 8px; border-radius: 999px;
+      background: #1e293b; color: var(--cue); border: 1px solid #334155;
+      white-space: nowrap;
+    }
+    .status-pill.offline { color: #fbbf24; }
+
+    /* Main Scroll Area */
+    main {
+      flex: 1; overflow-y: auto; padding: 14px 14px calc(92px + var(--safe-bottom));
+      max-width: 920px; width: 100%; margin: 0 auto;
+    }
+    .hidden { display: none !important; }
+
+    /* Controls & Inputs */
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row-nowrap { display: flex; gap: 8px; align-items: center; }
+    .grow { flex: 1; min-width: 0; }
+
+    input[type="text"], input[type="search"], select, textarea {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.95rem; width: 100%;
+      font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    button {
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 13px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background 0.12s, transform 0.08s;
+      font-family: inherit;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    button.danger { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.4); color: var(--danger); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 8px; }
+    button.sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+
+    /* Pills */
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 10px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      white-space: nowrap; cursor: pointer;
+    }
+    .pill.active { background: var(--accent-dark); color: #fff; border-color: var(--accent); }
+
+    /* Song List & Dragging */
+    .song-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; position: relative; }
+    .song-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 10px 10px 6px;
+      display: flex; align-items: center; gap: 8px;
+      user-select: none; touch-action: pan-y;
+    }
+    .song-item.dragging {
+      opacity: 0.88; background: #0f2942; border-color: var(--accent);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      position: relative; z-index: 20;
+    }
+    .drag-handle {
+      width: 34px; height: 40px; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 1.2rem; cursor: grab; touch-action: none; flex-shrink: 0;
+    }
+    .drag-handle:active { cursor: grabbing; color: var(--accent); }
+    .song-num {
+      width: 24px; text-align: center; font-size: 0.82rem; font-weight: 700;
+      color: var(--muted); flex-shrink: 0;
+    }
+    .song-meta { flex: 1; min-width: 0; cursor: pointer; padding: 2px 0; }
+    .song-title {
+      font-weight: 600; font-size: 0.96rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .song-sub {
+      font-size: 0.78rem; color: var(--muted); margin-top: 2px;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: rgba(251,191,36,0.14); color: var(--chord); border: 1px solid rgba(251,191,36,0.3);
+    }
+    .badge.cat { background: rgba(56,189,248,0.12); color: var(--accent); border-color: rgba(56,189,248,0.28); }
+    .badge.not { background: rgba(148,163,184,0.12); color: var(--muted); border-color: rgba(148,163,184,0.25); }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    }
+    .panel h3 { margin: 0 0 8px; font-size: 1rem; }
+    .panel p { margin: 0 0 10px; font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+
+    /* Stage Mode Overlay */
+    #stageView {
+      position: fixed; inset: 0; z-index: 60; background: #050811;
+      display: flex; flex-direction: column;
+    }
+    .stage-header {
+      background: #0f172a; border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .stage-top { display: flex; align-items: center; gap: 8px; }
+    .stage-title { flex: 1; font-weight: 700; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stage-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .stage-controls select { width: auto; padding: 6px 8px; font-size: 0.85rem; }
+    .stage-body {
+      flex: 1; overflow-y: auto; padding: 16px 14px 100px;
+      max-width: 820px; width: 100%; margin: 0 auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap; word-break: break-word; line-height: 1.55;
+    }
+    .line-chord { color: var(--chord); font-weight: 700; }
+    .line-cue {
+      color: var(--cue); font-weight: 700;
+      background: rgba(52,211,153,0.1); padding: 2px 6px; border-radius: 6px;
+      display: inline-block; margin: 4px 0;
+    }
+    .line-lyric { color: #f1f5f9; }
+    .stage-footer {
+      background: #0f172a; border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + var(--safe-bottom));
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+    }
+    .nav-btn {
+      flex: 1; background: transparent; border: none; color: var(--muted);
+      flex-direction: column; gap: 2px; padding: 6px 4px; font-size: 0.72rem; font-weight: 600;
+    }
+    .nav-btn .ico { font-size: 1.25rem; line-height: 1; }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn.mic-btn {
+      background: var(--accent-dark); color: #fff; border-radius: 14px;
+      margin: 0 6px; padding: 7px 10px;
+    }
+    .nav-btn.mic-btn.listening { background: #dc2626; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 50% { box-shadow: 0 0 0 10px rgba(220,38,38,0); } }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px 16px 0 0; width: 100%; max-width: 580px;
+      max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 640px) { .modal { border-radius: 16px; } }
+    .modal-head {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 1.02rem; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .modal-foot { padding: 12px 16px calc(12px + var(--safe-bottom)); border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+    /* Toast */
+    #toast {
+      position: fixed; top: calc(64px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+      background: #0284c7; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 600; z-index: 100; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      max-width: 92vw; text-align: center;
+    }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 0.92rem; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text); cursor: pointer; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .voice-chip {
+      font-size: 0.78rem; padding: 6px 10px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-dot"></span> Setlista</div>
+    <div id="statusPill" class="status-pill">Online • 0 pjesama</div>
+  </header>
+
+  <main>
+    <!-- TAB 1: SETOVI -->
+    <section id="tabSets">
+      <div class="row-nowrap">
+        <select id="setSelect" class="grow" aria-label="Odaberi set"></select>
+        <button class="primary sm" id="btnNewSet">+ Novi set</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button class="sm" id="btnAddSongsToSet">+ Dodaj pjesme</button>
+        <button class="sm" id="btnRenameSet">Preimenuj</button>
+        <button class="sm danger" id="btnDeleteSet">Obriši set</button>
+      </div>
+      <div id="setSongList" class="song-list"></div>
+    </section>
+
+    <!-- TAB 2: REPERTOAR -->
+    <section id="tabSongs" class="hidden">
+      <div class="row-nowrap">
+        <input type="search" id="songSearch" placeholder="Pretraži naslov, izvođača ili tekst..." class="grow" />
+        <button class="primary sm" id="btnNewSong">+ Nova</button>
+      </div>
+      <div id="categoryPills" class="pills"></div>
+      <div id="allSongList" class="song-list"></div>
+    </section>
+
+    <!-- TAB 3: UVOZ / IZVOZ (GOOGLE DOC & BEND SYNC) -->
+    <section id="tabSync" class="hidden">
+      <div class="panel">
+        <h3>1. Uvezi sve pjesme iz Google Doca (AKTUALNO)</h3>
+        <p>U Google Docsu klikni <b>Datoteka → Preuzmi → Markdown (.md)</b> (ili <b>Obični tekst .txt</b>), pa ovdje učitaj preuzetu datoteku. Aplikacija automatski razdvaja sve pjesme po setovima (Svatovski, Prvi, Drugi, Treći), čisti linkove na snimke i melodijske linije, a zadržava akorde, FOR, 2X REF i modulacije.</p>
+        <label class="check-row" style="margin-bottom:8px;">
+          <input type="checkbox" id="chkStripMelody" checked />
+          Sakrij melodijske linije (nizove tonova za bisernicu/brač)
+        </label>
+        <label class="check-row" style="margin-bottom:10px;">
+          <input type="checkbox" id="chkReplaceAll" checked />
+          Zamijeni trenutnu bazu pjesama (isključi za samo dodavanje novih)
+        </label>
+        <input type="file" id="gdocFileInput" accept=".md,.txt,.markdown,text/plain,text/markdown" style="display:none" />
+        <div class="row">
+          <button class="primary" id="btnPickGdoc">Učitaj .md / .txt iz Google Doca</button>
+          <button id="btnPasteGdoc">Zalijepi tekst ručno</button>
+        </div>
+        <div id="importPreview" class="hidden" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+          <div id="importSummary" style="font-size:0.88rem; margin-bottom:8px; color:var(--cue); font-weight:600;"></div>
+          <button class="primary" id="btnConfirmImport">Potvrdi i spremi sve pjesme offline</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>2. Dijeljenje s bendom (Ažuriranje za Android i iPhone)</h3>
+        <p>Kad uvezeš sve pjesme i popraviš što treba, klikni <b>Izvezi repertoar.json</b>. Zamijeni staru <code>repertoar.json</code> datoteku na Netlifyju ili GitHub Pagesu — svim kolegama će se baza automatski ažurirati čim otvore aplikaciju.</p>
+        <div class="row">
+          <button class="primary" id="btnExportJson">Izvezi repertoar.json</button>
+          <button id="btnImportJson">Uvezi repertoar.json</button>
+          <button id="btnSyncServer">Povuci najnovije s weba</button>
+        </div>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tabSets"><span class="ico">☰</span>Setovi</button>
+    <button class="nav-btn" data-tab="tabSongs"><span class="ico">♪</span>Repertoar</button>
+    <button class="nav-btn mic-btn" id="btnVoice"><span class="ico">🎤</span>Glas</button>
+    <button class="nav-btn" data-tab="tabSync"><span class="ico">⇅</span>Uvoz / Bend</button>
+  </nav>
+
+  <!-- STAGE MODE (PRIKAZ PJESME) -->
+  <div id="stageView" class="hidden">
+    <div class="stage-header">
+      <div class="stage-top">
+        <button class="sm" id="btnStageBack">← Nazad</button>
+        <div class="stage-title" id="stageTitle">Pjesma</div>
+        <button class="sm" id="btnStageEdit">✎ Uredi</button>
+      </div>
+      <div class="stage-controls">
+        <button class="sm" id="btnTransDown">-1</button>
+        <select id="stageKeySelect" aria-label="Tonalitet"></select>
+        <button class="sm" id="btnTransUp">+1</button>
+        <button class="sm" id="btnToggleNotation" title="Prebaci EU (H/B) ili US (B/Bb)">EU</button>
+        <button class="sm" id="btnFontDown">A-</button>
+        <button class="sm" id="btnFontUp">A+</button>
+        <button class="sm" id="btnAutoScroll">Scroll: Off</button>
+      </div>
+    </div>
+    <div id="stageBody" class="stage-body"></div>
+    <div class="stage-footer">
+      <button class="sm" id="btnPrevSong">← Prethodna</button>
+      <span id="stageSetPos" style="font-size:0.8rem; color:var(--muted);"></span>
+      <button class="sm primary" id="btnNextSong">Sljedeća →</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD SONGS TO SET -->
+  <div id="modalAddSongs" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Dodaj pjesme u set</h3>
+        <button class="ghost" onclick="closeModal('modalAddSongs')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="search" id="addSongSearch" placeholder="Pretraži pjesme..." />
+        <div id="addSongCatPills" class="pills"></div>
+        <div id="addSongList" class="song-list"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="primary" onclick="closeModal('modalAddSongs')">Gotovo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SONG EDITOR -->
+  <div id="modalEditor" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="editorHeading">Uredi pjesmu</h3>
+        <button class="ghost" onclick="closeModal('modalEditor')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="edTitle" placeholder="Izvođač - Naziv pjesme" />
+        <div class="row-nowrap">
+          <select id="edCategory" class="grow">
+            <option value="Proba">Proba</option>
+            <option value="Svatovski">Svatovski</option>
+            <option value="Prvi">Prvi</option>
+            <option value="Drugi">Drugi</option>
+            <option value="Treći">Treći</option>
+            <option value="Ostalo">Ostalo</option>
+          </select>
+          <input type="text" id="edKey" placeholder="Tonalitet (npr. Dm, G)" style="width:110px;" />
+          <select id="edNotation" style="width:90px;">
+            <option value="EU">EU (H/B)</option>
+            <option value="US">US (B/Bb)</option>
+          </select>
+        </div>
+        <textarea id="edContent" rows="13" placeholder="Akordi i tekst pjesme..."></textarea>
+      </div>
+      <div class="modal-foot">
+        <button class="danger" id="btnDeleteSong" style="margin-right:auto;">Obriši</button>
+        <button onclick="closeModal('modalEditor')">Odustani</button>
+        <button class="primary" id="btnSaveSong">Spremi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VOICE COMMANDS -->
+  <div id="modalVoice" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🎤 Glasovne naredbe (HR)</h3>
+        <button class="ghost" onclick="closeModal('modalVoice')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="voiceStatus" style="font-size:0.9rem; color:var(--accent); font-weight:600;">Klikni mikrofon i izgovori naredbu</div>
+        <div class="row-nowrap">
+          <input type="text" id="voiceTextInput" class="grow" placeholder="Ili upiši naredbu ovdje..." />
+          <button class="primary sm" id="btnRunVoiceText">Izvrši</button>
+        </div>
+        <div class="row">
+          <button class="primary" id="btnStartSpeech">🎤 Slušaj (HR)</button>
+        </div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Primjeri naredbi (klikni za test):</div>
+        <div class="row" style="flex-direction:column; align-items:stretch;">
+          <button class="voice-chip" data-cmd="Ubaci 1001 noć između Zlatnik i Godinama">"Ubaci 1001 noć između Zlatnik i Godinama"</button>
+          <button class="voice-chip" data-cmd="Ubaci Lagala nas mala na 3 mjesto">"Ubaci Lagala nas mala na 3. mjesto"</button>
+          <button class="voice-chip" data-cmd="Prebaci Prazan stan poslije Zlatnik">"Prebaci Prazan stan poslije Zlatnik"</button>
+          <button class="voice-chip" data-cmd="Izbaci Mokra do kože">"Izbaci Mokra do kože"</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PASTE GDOC -->
+  <div id="modalPaste" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Zalijepi sadržaj iz Google Doca</h3>
+        <button class="ghost" onclick="closeModal('modalPaste')">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="pasteArea" rows="12" placeholder="Otvori AKTUALNO, stisni Ctrl+A, Ctrl+C i zalijepi ovdje..."></textarea>
+      </div>
+      <div class="modal-foot">
+        <button onclick="closeModal('modalPaste')">Odustani</button>
+        <button class="primary" id="btnParsePasted">Analiziraj tekst</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & STORAGE
+    // =========================================================================
+    const LS_KEY = 'van_ritma_setlista_prod_v1';
+    let state = {
+      songs: [],
+      sets: [],
+      activeSetId: null,
+      transposes: {}, // songId -> semitone offset
+      fontSize: 16,
+      serverUpdatedAt: ''
+    };
+
+    let currentTab = 'tabSets';
+    let currentCategory = 'Sve';
+    let addSongCat = 'Sve';
+    let activeStageSongId = null;
+    let editingSongId = null;
+    let pendingImportedSongs = null;
+    let scrollTimer = null;
+    let scrollSpeed = 0; // 0=off, 1=slow, 2=med, 3=fast
+
+    const EU_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','B','H'];
+    const EU_FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','B','H'];
+    const US_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const US_FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+
+    function saveState() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+      catch (e) { showToast('Upozorenje: memorija preglednika je puna.'); }
+      updateStatusPill();
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.songs)) {
+            state = Object.assign(state, parsed);
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function fetchServerRepertoar(forceReplace = false) {
+      try {
+        const res = await fetch('./repertoar.json?t=' + Date.now());
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data || !Array.isArray(data.songs)) return false;
+
+        if (forceReplace || state.songs.length === 0 || (data.updatedAt && data.updatedAt > (state.serverUpdatedAt || ''))) {
+          state.songs = data.songs;
+          if (!state.sets.length || forceReplace) {
+            state.sets = data.sets && data.sets.length ? data.sets : [{ id: 'set-1', name: 'Glavni set', songIds: data.songs.slice(0, 15).map(s => s.id) }];
+            state.activeSetId = state.sets[0].id;
+          }
+          state.serverUpdatedAt = data.updatedAt || new Date().toISOString().slice(0, 10);
+          saveState();
+          renderAll();
+          if (forceReplace) showToast('Učitano ' + state.songs.length + ' pjesama s weba.');
+          return true;
+        }
+      } catch (e) {
+        if (forceReplace) showToast('Nije moguće povući bazu (offline si ili nema repertoar.json).');
+      }
+      return false;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function updateStatusPill() {
+      const el = document.getElementById('statusPill');
+      const online = navigator.onLine;
+      el.textContent = (online ? 'Online' : 'Offline') + ' • ' + state.songs.length + ' pjesama';
+      el.classList.toggle('offline', !online);
+    }
+
+    window.addEventListener('online', updateStatusPill);
+    window.addEventListener('offline', updateStatusPill);
+
+    // =========================================================================
+    // 2. TRANSPOSITION ENGINE (CHORDS + WRITTEN NOTES, RESPECTS EU / US)
+    // =========================================================================
+    function noteToIdx(note, notation) {
+      const n = note.replace('♯', '#').replace('♭', 'b');
+      if (notation === 'EU') {
+        const map = { 'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':10,'H':11 };
+        return map[n] !== undefined ? map[n] : -1;
+      } else {
+        const map = { 'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11,'H':11 };
+        return map[n] !== undefined ? map[n] : -1;
+      }
+    }
+
+    function idxToNote(idx, notation, preferFlat) {
+      const i = ((idx % 12) + 12) % 12;
+      if (notation === 'EU') return (preferFlat ? EU_FLAT : EU_SHARP)[i];
+      return (preferFlat ? US_FLAT : US_SHARP)[i];
+    }
+
+    function transposeToken(token, semitones, notation) {
+      if (!semitones) return token;
+      // Handle slash chords e.g. A/C# or D/F#
+      if (token.includes('/')) {
+        const parts = token.split('/');
+        if (parts.length === 2 && isChordOrNoteToken(parts[0]) && isChordOrNoteToken(parts[1])) {
+          return transposeToken(parts[0], semitones, notation) + '/' + transposeToken(parts[1], semitones, notation);
+        }
+      }
+      // Handle hyphenated progressions e.g. F-Bb-C
+      if (token.includes('-') && !token.startsWith('-') && !token.endsWith('-')) {
+        const parts = token.split('-');
+        if (parts.every(p => isChordOrNoteToken(p))) {
+          return parts.map(p => transposeToken(p, semitones, notation)).join('-');
+        }
+      }
+      const m = token.match(/^([A-H])([#b]?)(.*)$/);
+      if (!m) return token;
+      const root = m[1] + m[2];
+      const suffix = m[3];
+      const idx = noteToIdx(root, notation);
+      if (idx === -1) return token;
+      const preferFlat = m[2] === 'b' || (notation === 'EU' && root === 'B');
+      return idxToNote(idx + semitones, notation, preferFlat) + suffix;
+    }
+
+    const CHORD_TOKEN_RE = /^[A-H][#b]?(?:m|maj|min|dim|aug|sus|add|º|°)?[0-9]*(?:b5|#5|b9|#9|sus[24]|maj7)?(?:\/[A-H][#b]?)?$/;
+
+    function isChordOrNoteToken(t) {
+      const clean = t.replace(/^[\(\[\|:]+|[\)\]\]:\|,\.]+$/g, '');
+      if (!clean) return false;
+      if (clean.includes('-')) {
+        const parts = clean.split('-');
+        return parts.length > 1 && parts.every(p => CHORD_TOKEN_RE.test(p));
+      }
+      return CHORD_TOKEN_RE.test(clean);
+    }
+
+    function isChordLine(line) {
+      const trimmed = line.trim();
+      if (!trimmed) return false;
+      // Ignore obvious structural headers unless they also contain chords
+      const tokens = trimmed.split(/\s+/).filter(t => !/^(\|\|:|:\|\||\|+|n\.c\.|1X|2X|3X|4X|\[.*?\]|\(.*?\))$/i.test(t));
+      if (!tokens.length) return false;
+      let chordCount = 0;
+      for (const t of tokens) {
+        if (isChordOrNoteToken(t)) chordCount++;
+      }
+      return chordCount > 0 && (chordCount / tokens.length) >= 0.55;
+    }
+
+    function isCueLine(line) {
+      const t = line.trim();
+      return /^(FOR|UVOD|INTRO|SOLO|INSTRUMENTAL|MEĐUIGRA|INTERMEZZO|BRIDGE|OUTRO|MODULACIJA|REFREN|REF|CHORUS|VERSE|PRE-CHORUS|\d+X\s+(FOR|REF|UVOD|INTRO|SOLO))/i.test(t);
+    }
+
+    function transposeLine(line, semitones, notation) {
+      if (!semitones) return line;
+      return line.replace(/([A-H][#b]?(?:(?:m|maj|min|dim|aug|sus|add|º|°)?[0-9]*(?:b5|#5|b9|#9|sus[24]|maj7)?)(?:\/[A-H][#b]?)?)/g, (match, p1, offset, str) => {
+        const before = offset > 0 ? str[offset - 1] : ' ';
+        const after = offset + match.length < str.length ? str[offset + match.length] : ' ';
+        if (/[a-zA-ZčćžšđČĆŽŠĐ0-9]/.test(before) || /[a-zčćžšđČĆŽŠĐ]/.test(after)) return match;
+        return transposeToken(match, semitones, notation);
+      });
+    }
+
+    // =========================================================================
+    // 3. GOOGLE DOC (AKTUALNO) SMART PARSER (.md / .txt)
+    // =========================================================================
+    function isPureMelodyLine(line) {
+      const t = line.trim();
+      if (!t) return false;
+      // Hammer-ons / pull-offs / trills typical in tambura tabs
+      if (/[A-H][#b]?[hp][A-H]|[A-H][#b]?tr\./.test(t)) return true;
+      // Lines with >= 6 single-note tokens (e.g. F F# F Ab F# F | Eb F Eb...)
+      const tokens = t.replace(/\|/g, ' ').split(/\s+/).filter(Boolean);
+      if (tokens.length >= 6) {
+        const singleNotes = tokens.filter(x => /^[A-H][#b]?$/.test(x) || /^[a-h][#b]?$/.test(x)).length;
+        if (singleNotes / tokens.length >= 0.72) return true;
+      }
+      // Guitar tab lines e|---0---2---|
+      if (/^[eHBGDAd]\|[-0-9xXhHpP\/\\|]+\|?$/.test(t)) return true;
+      return false;
+    }
+
+    function parseGoogleDocText(rawText, stripMelody = true) {
+      // Unescape markdown backslashes (e.g. F\# -> F#, \[ -> [)
+      const text = rawText.replace(/\\([#\[\]\(\)\-\.\!\*\_])/g, '$1');
+      const lines = text.split(/\r?\n/);
+
+      const songs = [];
+      let currentCat = 'Proba';
+      let currentSong = null;
+      const seenTitles = new Set();
+
+      const flushSong = () => {
+        if (!currentSong) return;
+        // Clean trailing empty lines
+        while (currentSong.lines.length && !currentSong.lines[currentSong.lines.length - 1].trim()) {
+          currentSong.lines.pop();
+        }
+        while (currentSong.lines.length && !currentSong.lines[0].trim()) {
+          currentSong.lines.shift();
+        }
+        const body = currentSong.lines.join('\n').trim();
+        if (body.length > 20) {
+          const hasH = /(^|[\s\|])H(m|7|dim|º|°|maj|sus)?([\s\|\/]|$)/.test(body);
+          const hasBb = /(^|[\s\|])Bb/.test(body);
+          const notation = hasBb && !hasH ? 'US' : 'EU';
+
+          // Detect first chord as base key
+          let detectedKey = '';
+          for (const l of currentSong.lines) {
+            if (isChordLine(l)) {
+              const m = l.trim().match(/^[\|\:\s]*([A-H][#b]?m?)/);
+              if (m) { detectedKey = m[1]; break; }
+            }
+          }
+
+          const baseId = 's-' + currentSong.title.toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 42);
+          let id = baseId || ('s-' + songs.length);
+          let c = 2;
+          while (seenTitles.has(id)) { id = baseId + '-' + (c++); }
+          seenTitles.add(id);
+
+          songs.push({
+            id,
+            title: currentSong.title,
+            category: currentSong.category,
+            key: detectedKey || 'C',
+            notation,
+            content: body
+          });
+        }
+        currentSong = null;
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i];
+        const trimmed = line.trim();
+
+        // Detect H1 headings (# ...)
+        if (/^#\s+/.test(trimmed)) {
+          let headingRaw = trimmed.replace(/^#\s+/, '').trim();
+          // Extract text from markdown links [# [**Title**](url)]
+          headingRaw = headingRaw.replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1').replace(/\*\*/g, '').replace(/[🏠ð ]/g, '').trim();
+          const upper = headingRaw.toUpperCase();
+
+          // Check if it's a Category / TOC heading
+          if (/^(PROBA|HOME|SVATOVSKI|PRVI|DRUGI|TRECI|TREĆI)\b/.test(upper) && headingRaw.length < 25) {
+            flushSong();
+            if (upper.includes('SVATOVSKI')) currentCat = 'Svatovski';
+            else if (upper.includes('PRVI')) currentCat = 'Prvi';
+            else if (upper.includes('DRUGI')) currentCat = 'Drugi';
+            else if (upper.includes('TRECI') || upper.includes('TREĆI')) currentCat = 'Treći';
+            else if (upper.includes('PROBA')) currentCat = 'Proba';
+            continue;
+          }
+
+          // Skip if it's a Google Docs internal TOC link heading
+          if (trimmed.includes('docs.google.com/document/d/')) {
+            continue;
+          }
+
+          // Otherwise it's a real song heading!
+          flushSong();
+          const cleanTitle = headingRaw
+            .replace(/\s*\((Official|Audio|Lyrics|Lyric|Video|HD|HQ)[^\)]*\)/gi, '')
+            .replace(/\s*\[Official[^\]]*\]/gi, '')
+            .replace(/^\.+/, '')
+            .trim();
+          if (cleanTitle) {
+            currentSong = { title: cleanTitle, category: currentCat, lines: [] };
+          }
+          continue;
+        }
+
+        if (!currentSong) continue;
+
+        // Skip internal Google Doc navigation links ([🏠 PRVI](...))
+        if (trimmed.includes('docs.google.com/document/d/')) continue;
+        // Strip inline .m4a Drive links and YouTube/web links
+        line = line.replace(/\[[^\]]*\.m4a[^\]]*\]\([^\)]+\)/gi, '');
+        line = line.replace(/\[[^\]]*\]\(https?:\/\/[^\)]+\)/gi, '');
+        line = line.replace(/<?https?:\/\/\S+>?/gi, '');
+        // Remove markdown bold markers ** ** for clean monospace stage reading
+        line = line.replace(/\*\*/g, '');
+
+        const cleanedTrim = line.trim();
+        // Skip empty lines if previous was also empty
+        if (!cleanedTrim) {
+          if (currentSong.lines.length && currentSong.lines[currentSong.lines.length - 1] !== '') {
+            currentSong.lines.push('');
+          }
+          continue;
+        }
+        // Optional strip melody lines
+        if (stripMelody && isPureMelodyLine(line)) continue;
+
+        currentSong.lines.push(line.replace(/\s+$/, ''));
+      }
+      flushSong();
+      return songs;
+    }
+
+    // =========================================================================
+    // 4. RENDERING (SETS, REPERTOIRE, STAGE MODE)
+    // =========================================================================
+    function getActiveSet() {
+      return state.sets.find(s => s.id === state.activeSetId) || state.sets[0] || null;
+    }
+    function getSong(id) {
+      return state.songs.find(s => s.id === id) || null;
+    }
+
+    function renderAll() {
+      renderSetSelector();
+      renderSetSongs();
+      renderCategoryPills();
+      renderAllSongs();
+      updateStatusPill();
+    }
+
+    function renderSetSelector() {
+      const sel = document.getElementById('setSelect');
+      sel.innerHTML = '';
+      if (!state.sets.length) {
+        state.sets.push({ id: 'set-1', name: 'Set 1', songIds: [] });
+        state.activeSetId = 'set-1';
+      }
+      for (const s of state.sets) {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.name + ' (' + s.songIds.length + ')';
+        if (s.id === state.activeSetId) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    }
+
+    function renderSetSongs() {
+      const list = document.getElementById('setSongList');
+      list.innerHTML = '';
+      const set = getActiveSet();
+      if (!set || !set.songIds.length) {
+        list.innerHTML = '<div class="empty-state">Set je prazan. Klikni <b>+ Dodaj pjesme</b> ili koristi <b>🎤 Glas</b>.</div>';
+        return;
+      }
+
+      set.songIds.forEach((songId, idx) => {
+        const song = getSong(songId);
+        if (!song) return;
+        const offset = state.transposes[song.id] || 0;
+        const shownKey = transposeToken(song.key || 'C', offset, song.notation || 'EU');
+
+        const item = document.createElement('div');
+        item.className = 'song-item';
+        item.dataset.index = idx;
+        item.dataset.id = song.id;
+        item.innerHTML = `
+          <div class="drag-handle" title="Povuci za preslagivanje">⋮⋮</div>
+          <div class="song-num">${idx + 1}.</div>
+          <div class="song-meta">
+            <div class="song-title">${escapeHtml(song.title)}</div>
+            <div class="song-sub">
+              <span class="badge">${escapeHtml(shownKey)}${offset ? (offset > 0 ? ' (+' + offset + ')' : ' (' + offset + ')') : ''}</span>
+              <span class="badge cat">${escapeHtml(song.category || 'Ostalo')}</span>
+            </div>
+          </div>
+          <button class="ghost sm" title="Ukloni iz seta" data-remove="${idx}">✕</button>
+        `;
+        item.querySelector('.song-meta').addEventListener('click', () => openStage(song.id));
+        item.querySelector('[data-remove]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          set.songIds.splice(idx, 1);
+          saveState();
+          renderSetSelector();
+          renderSetSongs();
+        });
+        attachPointerDrag(item, item.querySelector('.drag-handle'), list, set);
+        list.appendChild(item);
+      });
+    }
+
+    // Touch & Mouse Pointer Drag-and-Drop (100% reliable on iPhone Safari & Android Chrome)
+    function attachPointerDrag(item, handle, listEl, setObj) {
+      handle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handle.setPointerCapture(e.pointerId);
+        const startIdx = Number(item.dataset.index);
+        let currentIdx = startIdx;
+        const startY = e.clientY;
+        item.classList.add('dragging');
+
+        const onMove = (ev) => {
+          const dy = ev.clientY - startY;
+          item.style.transform = `translateY(${dy}px)`;
+          const siblings = Array.from(listEl.children);
+          const itemRect = item.getBoundingClientRect();
+          const midY = itemRect.top + itemRect.height / 2;
+
+          for (let i = 0; i < siblings.length; i++) {
+            if (siblings[i] === item) continue;
+            const r = siblings[i].getBoundingClientRect();
+            if (midY > r.top && midY < r.bottom) {
+              const targetIdx = i;
+              if (targetIdx !== currentIdx) {
+                const moved = setObj.songIds.splice(currentIdx, 1)[0];
+                setObj.songIds.splice(targetIdx, 0, moved);
+                currentIdx = targetIdx;
+                if (targetIdx < siblings.indexOf(item)) {
+                  listEl.insertBefore(item, siblings[targetIdx]);
+                } else {
+                  listEl.insertBefore(item, siblings[targetIdx].nextSibling);
+                }
+                // Update numbers live
+                Array.from(listEl.children).forEach((el, k) => {
+                  el.dataset.index = k;
+                  const num = el.querySelector('.song-num');
+                  if (num) num.textContent = (k + 1) + '.';
+                });
+              }
+              break;
+            }
+          }
+        };
+
+        const onUp = () => {
+          item.classList.remove('dragging');
+          item.style.transform = '';
+          handle.removeEventListener('pointermove', onMove);
+          handle.removeEventListener('pointerup', onUp);
+          handle.removeEventListener('pointercancel', onUp);
+          saveState();
+          renderSetSongs();
+        };
+
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', onUp);
+        handle.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    function renderCategoryPills() {
+      const cats = ['Sve', 'Proba', 'Svatovski', 'Prvi', 'Drugi', 'Treći', 'Ostalo'];
+      const counts = { Sve: state.songs.length };
+      for (const s of state.songs) {
+        const c = s.category || 'Ostalo';
+        counts[c] = (counts[c] || 0) + 1;
+      }
+      const box = document.getElementById('categoryPills');
+      box.innerHTML = '';
+      for (const c of cats) {
+        if (c !== 'Sve' && !counts[c]) continue;
+        const b = document.createElement('button');
+        b.className = 'pill' + (currentCategory === c ? ' active' : '');
+        b.textContent = c + ' (' + (counts[c] || 0) + ')';
+        b.onclick = () => { currentCategory = c; renderCategoryPills(); renderAllSongs(); };
+        box.appendChild(b);
+      }
+    }
+
+    function renderAllSongs() {
+      const q = normalizeHr(document.getElementById('songSearch').value || '');
+      const list = document.getElementById('allSongList');
+      list.innerHTML = '';
+      const activeSet = getActiveSet();
+
+      const filtered = state.songs.filter(s => {
+        if (currentCategory !== 'Sve' && (s.category || 'Ostalo') !== currentCategory) return false;
+        if (!q) return true;
+        return normalizeHr(s.title).includes(q) || normalizeHr(s.content).includes(q);
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty-state">Nema pronađenih pjesama.</div>';
+        return;
+      }
+
+      filtered.forEach(song => {
+        const inSet = activeSet && activeSet.songIds.includes(song.id);
+        const item = document.createElement('div');
+        item.className = 'song-item';
+        item.style.paddingLeft = '12px';
+        item.innerHTML = `
+          <div class="song-meta">
+            <div class="song-title">${escapeHtml(song.title)}</div>
+            <div class="song-sub">
+              <span class="badge">${escapeHtml(song.key || 'C')}</span>
+              <span class="badge cat">${escapeHtml(song.category || 'Ostalo')}</span>
+              <span class="badge not">${escapeHtml(song.notation || 'EU')}</span>
+            </div>
+          </div>
+          <button class="sm ${inSet ? '' : 'primary'}" data-add="${song.id}">${inSet ? 'U setu ✓' : '+ Set'}</button>
+          <button class="ghost sm" data-edit="${song.id}" title="Uredi">✎</button>
+        `;
+        item.querySelector('.song-meta').onclick = () => openStage(song.id);
+        item.querySelector('[data-add]').onclick = (e) => {
+          e.stopPropagation();
+          if (!activeSet) return;
+          if (!activeSet.songIds.includes(song.id)) {
+            activeSet.songIds.push(song.id);
+            saveState();
+            renderSetSelector();
+            renderSetSongs();
+            renderAllSongs();
+            showToast('Dodano u ' + activeSet.name);
+          }
+        };
+        item.querySelector('[data-edit]').onclick = (e) => {
+          e.stopPropagation();
+          openEditor(song.id);
+        };
+        list.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // 5. STAGE MODE
+    // =========================================================================
+    function openStage(songId) {
+      const song = getSong(songId);
+      if (!song) return;
+      activeStageSongId = songId;
+      stopAutoScroll();
+      document.getElementById('stageView').classList.remove('hidden');
+      renderStage();
+    }
+
+    function renderStage() {
+      const song = getSong(activeStageSongId);
+      if (!song) return;
+      const offset = state.transposes[song.id] || 0;
+      const notation = song.notation || 'EU';
+
+      document.getElementById('stageTitle').textContent = song.title;
+      document.getElementById('btnToggleNotation').textContent = notation;
+
+      // Key select dropdown
+      const keySel = document.getElementById('stageKeySelect');
+      const isMinor = /m$/i.test(song.key || '') && !/maj$/i.test(song.key || '');
+      const baseRoot = (song.key || 'C').replace(/m$/i, '');
+      const baseIdx = Math.max(0, noteToIdx(baseRoot, notation));
+      const scale = notation === 'EU' ? EU_SHARP : US_SHARP;
+
+      keySel.innerHTML = '';
+      for (let i = 0; i < 12; i++) {
+        const diff = (i - baseIdx + 12) % 12;
+        const signedDiff = diff > 6 ? diff - 12 : diff;
+        const opt = document.createElement('option');
+        opt.value = signedDiff;
+        opt.textContent = scale[i] + (isMinor ? 'm' : '') + (signedDiff === 0 ? ' (orig)' : '');
+        if (((baseIdx + offset) % 12 + 12) % 12 === i) opt.selected = true;
+        keySel.appendChild(opt);
+      }
+
+      // Render lines
+      const body = document.getElementById('stageBody');
+      body.style.fontSize = state.fontSize + 'px';
+      const lines = (song.content || '').split('\n');
+      body.innerHTML = lines.map(line => {
+        if (!line.trim()) return '<div>&nbsp;</div>';
+        if (isCueLine(line)) {
+          const tr = transposeLine(line, offset, notation);
+          return `<div><span class="line-cue">${escapeHtml(tr)}</span></div>`;
+        }
+        if (isChordLine(line)) {
+          const tr = transposeLine(line, offset, notation);
+          return `<div class="line-chord">${escapeHtml(tr)}</div>`;
+        }
+        return `<div class="line-lyric">${escapeHtml(line)}</div>`;
+      }).join('');
+
+      // Setlist position
+      const set = getActiveSet();
+      const idx = set ? set.songIds.indexOf(song.id) : -1;
+      document.getElementById('stageSetPos').textContent = idx >= 0 ? `${set.name}: ${idx + 1} / ${set.songIds.length}` : 'Izvan aktivnog seta';
+      document.getElementById('btnPrevSong').disabled = idx <= 0;
+      document.getElementById('btnNextSong').disabled = idx < 0 || idx >= set.songIds.length - 1;
+    }
+
+    function stopAutoScroll() {
+      clearInterval(scrollTimer);
+      scrollTimer = null;
+      scrollSpeed = 0;
+      document.getElementById('btnAutoScroll').textContent = 'Scroll: Off';
+    }
+
+    // =========================================================================
+    // 6. CROATIAN VOICE COMMAND PARSER
+    // =========================================================================
+    function normalizeHr(str) {
+      return (str || '').toLowerCase()
+        .replace(/č|ć/g, 'c').replace(/š/g, 's').replace(/ž/g, 'z').replace(/đ/g, 'dj')
+        .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function findBestSong(query) {
+      const q = normalizeHr(query);
+      if (!q) return null;
+      let best = null, bestScore = 0;
+      for (const s of state.songs) {
+        const t = normalizeHr(s.title);
+        if (t === q) return s;
+        if (t.includes(q)) {
+          const score = 80 + (q.length / t.length) * 20;
+          if (score > bestScore) { bestScore = score; best = s; }
+        } else {
+          const qWords = q.split(' ').filter(w => w.length > 1);
+          const hits = qWords.filter(w => t.includes(w)).length;
+          const score = qWords.length ? (hits / qWords.length) * 75 : 0;
+          if (score > bestScore && score >= 45) { bestScore = score; best = s; }
+        }
+      }
+      return best;
+    }
+
+    function parsePositionWord(str) {
+      const s = normalizeHr(str);
+      const numMatch = s.match(/\d+/);
+      if (numMatch) return Math.max(1, parseInt(numMatch[0], 10));
+      const map = { 'prvo':1,'prvi':1,'drugo':2,'drugi':2,'trece':3,'treci':3,'cetvrto':4,'peto':5,'sesto':6,'sedmo':7,'osmo':8,'deveto':9,'deseto':10 };
+      for (const [k, v] of Object.entries(map)) if (s.includes(k)) return v;
+      return null;
+    }
+
+    function executeVoiceCommand(rawCmd) {
+      const cmd = normalizeHr(rawCmd);
+      const set = getActiveSet();
+      if (!set) return showToast('Nema aktivnog seta.');
+
+      // 1. IZMEĐU A i B: "ubaci/stavi/prebaci X izmedu A i B"
+      let m = cmd.match(/(?:ubaci|stavi|prebaci|dodaj)\s+(.+?)\s+izmedj?u\s+(.+?)\s+i\s+(.+)/);
+      if (m) {
+        const sX = findBestSong(m[1]), sA = findBestSong(m[2]), sB = findBestSong(m[3]);
+        if (!sX || !sA || !sB) return showToast('Nisam prepoznao jednu od pjesama.');
+        set.songIds = set.songIds.filter(id => id !== sX.id);
+        const iA = set.songIds.indexOf(sA.id), iB = set.songIds.indexOf(sB.id);
+        if (iA === -1 && iB === -1) return showToast('Referentne pjesme nisu u aktivnom setu.');
+        const target = iA !== -1 && iB !== -1 ? Math.max(iA, iB) : (iA !== -1 ? iA + 1 : iB);
+        set.songIds.splice(target, 0, sX.id);
+        saveState(); renderAll();
+        return showToast(`"${sX.title}" ubačena između.`);
+      }
+
+      // 2. NA N. MJESTO: "ubaci/stavi/prebaci X na 3 mjesto"
+      m = cmd.match(/(?:ubaci|stavi|prebaci|dodaj)\s+(.+?)\s+na\s+(.+?)\s*(?:mjesto|mesto|poziciju)?$/);
+      if (m) {
+        const pos = parsePositionWord(m[2]);
+        const sX = findBestSong(m[1]);
+        if (pos && sX) {
+          set.songIds = set.songIds.filter(id => id !== sX.id);
+          set.songIds.splice(Math.min(pos - 1, set.songIds.length), 0, sX.id);
+          saveState(); renderAll();
+          return showToast(`"${sX.title}" na ${pos}. mjestu.`);
+        }
+      }
+
+      // 3. POSLIJE / NAKON / IZA: "prebaci/ubaci X poslije Y"
+      m = cmd.match(/(?:ubaci|stavi|prebaci|dodaj)\s+(.+?)\s+(?:poslije|posle|nakon|iza)\s+(.+)/);
+      if (m) {
+        const sX = findBestSong(m[1]), sY = findBestSong(m[2]);
+        if (!sX || !sY) return showToast('Nisam pronašao pjesmu.');
+        set.songIds = set.songIds.filter(id => id !== sX.id);
+        const iY = set.songIds.indexOf(sY.id);
+        set.songIds.splice(iY === -1 ? set.songIds.length : iY + 1, 0, sX.id);
+        saveState(); renderAll();
+        return showToast(`"${sX.title}" poslije "${sY.title}".`);
+      }
+
+      // 4. PRIJE / ISPRED: "prebaci/ubaci X prije Y"
+      m = cmd.match(/(?:ubaci|stavi|prebaci|dodaj)\s+(.+?)\s+(?:prije|pre|ispred)\s+(.+)/);
+      if (m) {
+        const sX = findBestSong(m[1]), sY = findBestSong(m[2]);
+        if (!sX || !sY) return showToast('Nisam pronašao pjesmu.');
+        set.songIds = set.songIds.filter(id => id !== sX.id);
+        const iY = set.songIds.indexOf(sY.id);
+        set.songIds.splice(iY === -1 ? 0 : iY, 0, sX.id);
+        saveState(); renderAll();
+        return showToast(`"${sX.title}" prije "${sY.title}".`);
+      }
+
+      // 5. IZBACI / MAKNI / OBRIŠI
+      m = cmd.match(/(?:izbaci|makni|ukloni|obrisi)\s+(.+)/);
+      if (m) {
+        const sX = findBestSong(m[1]);
+        if (!sX) return showToast('Nisam pronašao pjesmu za izbacivanje.');
+        set.songIds = set.songIds.filter(id => id !== sX.id);
+        saveState(); renderAll();
+        return showToast(`Izbacio "${sX.title}" iz seta.`);
+      }
+
+      // 6. OTVORI / POKAŽI
+      m = cmd.match(/(?:otvori|pokazi|sviraj)\s+(.+)/);
+      if (m) {
+        const sX = findBestSong(m[1]);
+        if (sX) { closeModal('modalVoice'); openStage(sX.id); return; }
+      }
+
+      showToast('Nisam razumio naredbu: "' + rawCmd + '"');
+    }
+
+    // =========================================================================
+    // 7. MODALS & EDITOR
+    // =========================================================================
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    window.closeModal = closeModal;
+
+    function openEditor(songId = null) {
+      editingSongId = songId;
+      const song = songId ? getSong(songId) : null;
+      document.getElementById('editorHeading').textContent = song ? 'Uredi pjesmu' : 'Nova pjesma';
+      document.getElementById('edTitle').value = song ? song.title : '';
+      document.getElementById('edCategory').value = song ? (song.category || 'Proba') : 'Proba';
+      document.getElementById('edKey').value = song ? (song.key || 'C') : 'C';
+      document.getElementById('edNotation').value = song ? (song.notation || 'EU') : 'EU';
+      document.getElementById('edContent').value = song ? (song.content || '') : '';
+      document.getElementById('btnDeleteSong').classList.toggle('hidden', !song);
+      openModal('modalEditor');
+    }
+
+    function renderAddSongsModal() {
+      const q = normalizeHr(document.getElementById('addSongSearch').value || '');
+      const set = getActiveSet();
+      const cats = ['Sve', 'Proba', 'Svatovski', 'Prvi', 'Drugi', 'Treći', 'Ostalo'];
+      const pillsBox = document.getElementById('addSongCatPills');
+      pillsBox.innerHTML = '';
+      cats.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'pill' + (addSongCat === c ? ' active' : '');
+        b.textContent = c;
+        b.onclick = () => { addSongCat = c; renderAddSongsModal(); };
+        pillsBox.appendChild(b);
+      });
+
+      const list = document.getElementById('addSongList');
+      list.innerHTML = '';
+      state.songs.filter(s => {
+        if (addSongCat !== 'Sve' && (s.category || 'Ostalo') !== addSongCat) return false;
+        if (!q) return true;
+        return normalizeHr(s.title).includes(q);
+      }).forEach(s => {
+        const inSet = set && set.songIds.includes(s.id);
+        const div = document.createElement('div');
+        div.className = 'song-item';
+        div.style.paddingLeft = '12px';
+        div.innerHTML = `
+          <div class="song-meta">
+            <div class="song-title">${escapeHtml(s.title)}</div>
+            <div class="song-sub"><span class="badge">${escapeHtml(s.key || 'C')}</span><span class="badge cat">${escapeHtml(s.category || 'Ostalo')}</span></div>
+          </div>
+          <button class="sm ${inSet ? 'danger' : 'primary'}">${inSet ? 'Ukloni' : '+ Dodaj'}</button>
+        `;
+        div.querySelector('button').onclick = () => {
+          if (!set) return;
+          if (inSet) set.songIds = set.songIds.filter(id => id !== s.id);
+          else set.songIds.push(s.id);
+          saveState(); renderSetSelector(); renderSetSongs(); renderAddSongsModal();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & INIT
+    // =========================================================================
+    document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        ['tabSets','tabSongs','tabSync'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== currentTab));
+      });
+    });
+
+    document.getElementById('setSelect').addEventListener('change', (e) => {
+      state.activeSetId = e.target.value;
+      saveState(); renderSetSongs();
+    });
+    document.getElementById('btnNewSet').addEventListener('click', () => {
+      const name = prompt('Naziv novog seta (npr. Svatovi 1. set):');
+      if (!name || !name.trim()) return;
+      const id = 'set-' + Date.now();
+      state.sets.push({ id, name: name.trim(), songIds: [] });
+      state.activeSetId = id;
+      saveState(); renderSetSelector(); renderSetSongs();
+    });
+    document.getElementById('btnRenameSet').addEventListener('click', () => {
+      const set = getActiveSet();
+      if (!set) return;
+      const name = prompt('Novi naziv seta:', set.name);
+      if (!name || !name.trim()) return;
+      set.name = name.trim();
+      saveState(); renderSetSelector();
+    });
+    document.getElementById('btnDeleteSet').addEventListener('click', () => {
+      if (state.sets.length <= 1) return showToast('Mora postojati barem jedan set.');
+      const set = getActiveSet();
+      if (!confirm('Obrisati set "' + set.name + '"?')) return;
+      state.sets = state.sets.filter(s => s.id !== set.id);
+      state.activeSetId = state.sets[0].id;
+      saveState(); renderSetSelector(); renderSetSongs();
+    });
+    document.getElementById('btnAddSongsToSet').addEventListener('click', () => {
+      document.getElementById('addSongSearch').value = '';
+      renderAddSongsModal();
+      openModal('modalAddSongs');
+    });
+    document.getElementById('addSongSearch').addEventListener('input', renderAddSongsModal);
+    document.getElementById('songSearch').addEventListener('input', renderAllSongs);
+    document.getElementById('btnNewSong').addEventListener('click', () => openEditor(null));
+
+    // Stage controls
+    document.getElementById('btnStageBack').onclick = () => { stopAutoScroll(); document.getElementById('stageView').classList.add('hidden'); };
+    document.getElementById('btnStageEdit').onclick = () => openEditor(activeStageSongId);
+    document.getElementById('btnTransDown').onclick = () => {
+      state.transposes[activeStageSongId] = (state.transposes[activeStageSongId] || 0) - 1;
+      saveState(); renderStage(); renderSetSongs();
+    };
+    document.getElementById('btnTransUp').onclick = () => {
+      state.transposes[activeStageSongId] = (state.transposes[activeStageSongId] || 0) + 1;
+      saveState(); renderStage(); renderSetSongs();
+    };
+    document.getElementById('stageKeySelect').onchange = (e) => {
+      state.transposes[activeStageSongId] = parseInt(e.target.value, 10) || 0;
+      saveState(); renderStage(); renderSetSongs();
+    };
+    document.getElementById('btnToggleNotation').onclick = () => {
+      const s = getSong(activeStageSongId);
+      if (!s) return;
+      s.notation = s.notation === 'US' ? 'EU' : 'US';
+      saveState(); renderStage(); renderAllSongs();
+      showToast('Zapis prebačen na ' + s.notation);
+    };
+    document.getElementById('btnFontDown').onclick = () => { state.fontSize = Math.max(12, state.fontSize - 2); saveState(); renderStage(); };
+    document.getElementById('btnFontUp').onclick = () => { state.fontSize = Math.min(28, state.fontSize + 2); saveState(); renderStage(); };
+    document.getElementById('btnAutoScroll').onclick = () => {
+      scrollSpeed = (scrollSpeed + 1) % 4;
+      clearInterval(scrollTimer);
+      const labels = ['Off', 'Sporo', 'Srednje', 'Brzo'];
+      document.getElementById('btnAutoScroll').textContent = 'Scroll: ' + labels[scrollSpeed];
+      if (scrollSpeed > 0) {
+        const body = document.getElementById('stageBody');
+        const ms = [0, 75, 42, 24][scrollSpeed];
+        scrollTimer = setInterval(() => { body.scrollTop += 1; }, ms);
+      }
+    };
+    document.getElementById('btnPrevSong').onclick = () => {
+      const set = getActiveSet(); if (!set) return;
+      const i = set.songIds.indexOf(activeStageSongId);
+      if (i > 0) openStage(set.songIds[i - 1]);
+    };
+    document.getElementById('btnNextSong').onclick = () => {
+      const set = getActiveSet(); if (!set) return;
+      const i = set.songIds.indexOf(activeStageSongId);
+      if (i >= 0 && i < set.songIds.length - 1) openStage(set.songIds[i + 1]);
+    };
+
+    // Editor save / delete
+    document.getElementById('btnSaveSong').onclick = () => {
+      const title = document.getElementById('edTitle').value.trim();
+      if (!title) return showToast('Unesi naziv pjesme.');
+      const data = {
+        title,
+        category: document.getElementById('edCategory').value,
+        key: document.getElementById('edKey').value.trim() || 'C',
+        notation: document.getElementById('edNotation').value,
+        content: document.getElementById('edContent').value
+      };
+      if (editingSongId) {
+        const s = getSong(editingSongId);
+        if (s) Object.assign(s, data);
+      } else {
+        const id = 's-' + Date.now();
+        state.songs.unshift({ id, ...data });
+      }
+      saveState(); closeModal('modalEditor'); renderAll();
+      if (activeStageSongId === editingSongId && !document.getElementById('stageView').classList.contains('hidden')) renderStage();
+      showToast('Pjesma spremljena.');
+    };
+    document.getElementById('btnDeleteSong').onclick = () => {
+      if (!editingSongId || !confirm('Trajno obrisati pjesmu?')) return;
+      state.songs = state.songs.filter(s => s.id !== editingSongId);
+      state.sets.forEach(set => { set.songIds = set.songIds.filter(id => id !== editingSongId); });
+      saveState(); closeModal('modalEditor');
+      document.getElementById('stageView').classList.add('hidden');
+      renderAll(); showToast('Pjesma obrisana.');
+    };
+
+    // Voice modal & SpeechRecognition
+    document.getElementById('btnVoice').onclick = () => openModal('modalVoice');
+    document.getElementById('btnRunVoiceText').onclick = () => {
+      const val = document.getElementById('voiceTextInput').value.trim();
+      if (val) { executeVoiceCommand(val); document.getElementById('voiceTextInput').value = ''; }
+    };
+    document.querySelectorAll('.voice-chip').forEach(btn => {
+      btn.onclick = () => { executeVoiceCommand(btn.dataset.cmd); closeModal('modalVoice'); };
+    });
+    document.getElementById('btnStartSpeech').onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast('Preglednik ne podržava glasovni unos — koristi tekstualno polje.');
+      const rec = new SR();
+      rec.lang = 'hr-HR';
+      rec.interimResults = false;
+      const st = document.getElementById('voiceStatus');
+      const micBtn = document.getElementById('btnVoice');
+      st.textContent = 'Slušam... izgovori naredbu na hrvatskom';
+      micBtn.classList.add('listening');
+      rec.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        document.getElementById('voiceTextInput').value = txt;
+        st.textContent = 'Prepoznato: "' + txt + '"';
+        executeVoiceCommand(txt);
+      };
+      rec.onerror = (e) => { st.textContent = 'Greška mikrofona: ' + e.error + ' (provjeri HTTPS i dozvolu)'; };
+      rec.onend = () => { micBtn.classList.remove('listening'); };
+      rec.start();
+    };
+
+    // Google Doc Importer
+    function handleParsedPreview(rawText) {
+      const strip = document.getElementById('chkStripMelody').checked;
+      const parsed = parseGoogleDocText(rawText, strip);
+      if (!parsed.length) return showToast('Nisam pronašao pjesme. Provjeri da si izvezao kao Markdown (.md).');
+      pendingImportedSongs = parsed;
+      const byCat = {};
+      parsed.forEach(s => { byCat[s.category] = (byCat[s.category] || 0) + 1; });
+      const breakdown = Object.entries(byCat).map(([k,v]) => `${k}: ${v}`).join(', ');
+      document.getElementById('importSummary').textContent = `Pronađeno ${parsed.length} pjesama (${breakdown})`;
+      document.getElementById('importPreview').classList.remove('hidden');
+    }
+
+    document.getElementById('btnPickGdoc').onclick = () => document.getElementById('gdocFileInput').click();
+    document.getElementById('gdocFileInput').onchange = (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => handleParsedPreview(reader.result);
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    };
+    document.getElementById('btnPasteGdoc').onclick = () => { document.getElementById('pasteArea').value = ''; openModal('modalPaste'); };
+    document.getElementById('btnParsePasted').onclick = () => {
+      const txt = document.getElementById('pasteArea').value;
+      closeModal('modalPaste');
+      handleParsedPreview(txt);
+    };
+    document.getElementById('btnConfirmImport').onclick = () => {
+      if (!pendingImportedSongs) return;
+      const replace = document.getElementById('chkReplaceAll').checked;
+      if (replace) {
+        state.songs = pendingImportedSongs;
+        // Auto-create sets by category if none custom
+        const cats = ['Proba', 'Svatovski', 'Prvi', 'Drugi', 'Treći'];
+        state.sets = cats.map(c => ({
+          id: 'set-' + c.toLowerCase(),
+          name: c,
+          songIds: pendingImportedSongs.filter(s => s.category === c).map(s => s.id)
+        })).filter(set => set.songIds.length > 0);
+        if (state.sets.length) state.activeSetId = state.sets[0].id;
+      } else {
+        const existing = new Set(state.songs.map(s => normalizeHr(s.title)));
+        const fresh = pendingImportedSongs.filter(s => !existing.has(normalizeHr(s.title)));
+        state.songs = state.songs.concat(fresh);
+      }
+      pendingImportedSongs = null;
+      document.getElementById('importPreview').classList.add('hidden');
+      saveState(); renderAll();
+      showToast('Spremljeno ' + state.songs.length + ' pjesama offline!');
+    };
+
+    // JSON Export / Import / Server Sync
+    document.getElementById('btnExportJson').onclick = () => {
+      const payload = {
+        version: '1.0',
+        updatedAt: new Date().toISOString().slice(0, 10),
+        songs: state.songs,
+        sets: state.sets
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'repertoar.json';
+      a.click();
+      showToast('Preuzet repertoar.json (' + state.songs.length + ' pjesama).');
+    };
+    document.getElementById('btnImportJson').onclick = () => document.getElementById('jsonFileInput').click();
+    document.getElementById('jsonFileInput').onchange = (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.songs)) throw new Error();
+          state.songs = data.songs;
+          if (Array.isArray(data.sets) && data.sets.length) {
+            state.sets = data.sets;
+            state.activeSetId = state.sets[0].id;
+          }
+          saveState(); renderAll();
+          showToast('Uvezeno ' + state.songs.length + ' pjesama.');
+        } catch { showToast('Neispravna JSON datoteka.'); }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    };
+    document.getElementById('btnSyncServer').onclick = () => fetchServerRepertoar(true);
+
+    // Service Worker Registration + Boot
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    (async function boot() {
+      const hasLocal = loadLocalState();
+      if (hasLocal) renderAll();
+      await fetchServerRepertoar(!hasLocal);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
