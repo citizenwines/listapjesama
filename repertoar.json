@@ -1,1 +1,12 @@
-
+{
+  "version": "2.0",
+  "updatedAt": "2026-12-15",
+  "songs": [],
+  "sets": [
+    {
+      "id": "set-1",
+      "name": "Moj set",
+      "songIds": []
+    }
+  ]
+}

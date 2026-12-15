@@ -1,4 +1,4 @@
-const CACHE_NAME = 'setlista-vr-v1';
+const CACHE_NAME = 'setlista-vr-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first with cache fallback: uvijek povuče novu verziju kad ima interneta, a bez interneta radi 100% offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
