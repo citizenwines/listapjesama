@@ -288,6 +288,28 @@
       color: var(--stage-lyric);
       white-space: pre-wrap; word-break: break-word;
     }
+    /* Native ChordPro Syllable-Locked Layout */
+    .line-cp {
+      display: flex; flex-wrap: wrap; align-items: flex-end;
+      margin-top: 6px; row-gap: 4px;
+    }
+    .cp-word {
+      display: inline-flex; align-items: flex-end; white-space: nowrap;
+    }
+    .cp-seg {
+      display: inline-flex; flex-direction: column; align-items: flex-start;
+    }
+    .cp-ch {
+      color: var(--chord); font-weight: 700; font-size: 0.9em;
+      line-height: 1.18; min-height: 1.18em; padding-right: 5px;
+      white-space: nowrap;
+    }
+    .cp-tx {
+      color: var(--stage-lyric); line-height: 1.32; white-space: pre;
+    }
+    .cp-space {
+      display: inline-flex; flex-direction: column; align-items: flex-start;
+    }
 
     /* ================= COMPACT 3-TAB BOTTOM NAVIGATION ================= */
     nav.bottom-nav {
@@ -470,8 +492,8 @@
 
       <!-- Komponenta: Uvoz iz Google Doca -->
       <div class="panel">
-        <h3>Uvoz iz Google Doca (AKTUALNO)</h3>
-        <p>U Google Docsu: <b>Datoteka → Preuzmi → Markdown (.md)</b>. Automatski čuva YouTube linkove, poravnanje akorda, taktove (`|`) i uklanja duplikate i melodijske linije.</p>
+        <h3>Uvoz iz Google Doca (ChordPro / .md)</h3>
+        <p>Učitaj <b>REPERTOAR_GAZA_ChordPro.md</b> (ili izvoz iz Google Docsa). Aplikacija nativno prikazuje ChordPro akorde <code>[Akord]</code> točno iznad slogova, čuva YouTube linkove i razvrstava pjesme po setovima.</p>
         <label class="check-row">
           <input type="checkbox" id="chkStripMelody" checked />
           Sakrij melodijske linije (bisernica, brač, prijelazi)
@@ -684,7 +706,7 @@
     // =========================================================================
     // 1. STATE & SETTINGS (DEFAULT: LIGHT THEME + TS VAN RITMA RED #da3039)
     // =========================================================================
-    const LS_KEY = 'van_ritma_setlista_v4';
+    const LS_KEY = 'van_ritma_setlista_v5';
     const SWIPE_TABS = ['tabSongs', 'tabSets']; // Swipe ONLY between Repertoar & Setovi!
 
     let state = {
@@ -750,7 +772,7 @@
           }
         }
         // Migrate songs/sets from v3/v2/v1 while applying new v4 light+brandred default
-        const oldRaw = localStorage.getItem('van_ritma_setlista_v3') || localStorage.getItem('van_ritma_setlista_v2') || localStorage.getItem('van_ritma_setlista_prod_v1');
+        const oldRaw = localStorage.getItem('van_ritma_setlista_v4') || localStorage.getItem('van_ritma_setlista_v3') || localStorage.getItem('van_ritma_setlista_v2') || localStorage.getItem('van_ritma_setlista_prod_v1');
         if (oldRaw) {
           const old = JSON.parse(oldRaw);
           if (old && Array.isArray(old.songs)) {
@@ -1044,6 +1066,94 @@
       }).join('');
     }
 
+    function hasInlineChordPro(line) {
+      if (!line || !line.includes('[')) return false;
+      const re = /\[([^\]]+)\]/g;
+      let m;
+      while ((m = re.exec(line)) !== null) {
+        if (isValidChordToken(m[1].trim())) return true;
+      }
+      return false;
+    }
+
+    function renderChordProLine(line, offset) {
+      // Parse line into [{ chord, text }] segments; non-chord brackets stay literal text
+      const segments = [];
+      const re = /\[([^\]]+)\]/g;
+      let lastIdx = 0;
+      let pendingChord = '';
+      let m;
+
+      while ((m = re.exec(line)) !== null) {
+        const before = line.slice(lastIdx, m.index);
+        const inner = m[1].trim();
+        if (isValidChordToken(inner)) {
+          if (before || pendingChord) {
+            segments.push({ chord: pendingChord, text: before });
+            pendingChord = '';
+          }
+          pendingChord = transposeSingleChord(inner, offset);
+        } else {
+          // Literal non-chord bracket note e.g. [dum], [2X REF]
+          const chunk = before + m[0];
+          if (segments.length && !pendingChord) {
+            segments[segments.length - 1].text += chunk;
+          } else {
+            segments.push({ chord: pendingChord, text: chunk });
+            pendingChord = '';
+          }
+        }
+        lastIdx = re.lastIndex;
+      }
+      const tail = line.slice(lastIdx);
+      if (tail || pendingChord) {
+        segments.push({ chord: pendingChord, text: tail });
+      }
+
+      // Group into words so lines wrap cleanly ONLY between words (never mid-word)
+      const htmlParts = [];
+      let currentWordSegs = [];
+
+      const flushWord = () => {
+        if (!currentWordSegs.length) return;
+        const innerHtml = currentWordSegs.map(s =>
+          `<span class="cp-seg"><span class="cp-ch">${s.chord ? escapeHtml(s.chord) : '&nbsp;'}</span><span class="cp-tx">${escapeHtml(s.text)}</span></span>`
+        ).join('');
+        htmlParts.push(`<span class="cp-word">${innerHtml}</span>`);
+        currentWordSegs = [];
+      };
+
+      for (const seg of segments) {
+        if (!seg.text) {
+          // Trailing or standalone chord without lyric text
+          if (seg.chord) {
+            currentWordSegs.push({ chord: seg.chord, text: '\u00A0' });
+            flushWord();
+          }
+          continue;
+        }
+        const pieces = seg.text.split(/(\s+)/);
+        let chordUsed = false;
+        for (const p of pieces) {
+          if (!p) continue;
+          if (/^\s+$/.test(p)) {
+            if (!chordUsed && seg.chord) {
+              // Chord placed right before a space
+              currentWordSegs.push({ chord: seg.chord, text: '\u00A0' });
+              chordUsed = true;
+            }
+            flushWord();
+            htmlParts.push(`<span class="cp-space"><span class="cp-ch">&nbsp;</span><span class="cp-tx">${escapeHtml(p)}</span></span>`);
+          } else {
+            currentWordSegs.push({ chord: chordUsed ? '' : seg.chord, text: p });
+            chordUsed = true;
+          }
+        }
+      }
+      flushWord();
+      return `<div class="line-cp">${htmlParts.join('')}</div>`;
+    }
+
     // =========================================================================
     // 6. GOOGLE DOC (AKTUALNO.md) PARSER — YOUTUBE, EXACT ALIGNMENT, DEDUP
     // =========================================================================
@@ -1138,6 +1248,18 @@
         if (body.trim().length > 15) {
           let detectedKey = '';
           for (const l of currentSong.lines) {
+            if (hasInlineChordPro(l)) {
+              const reCp = /\[([^\]]+)\]/g;
+              let mc;
+              while ((mc = reCp.exec(l)) !== null) {
+                const tok = mc[1].trim();
+                if (isValidChordToken(tok)) {
+                  const km = tok.match(/^([A-H][#b]?m?)/);
+                  if (km) { detectedKey = km[1]; break; }
+                }
+              }
+              if (detectedKey) break;
+            }
             if (isChordLine(l)) {
               const m = l.trim().match(/^[\|\:\s]*([A-H][#b]?m?)/);
               if (m) { detectedKey = m[1]; break; }
@@ -1170,8 +1292,12 @@
             });
           }
 
-          if (setsByCat[currentSong.category] && !setsByCat[currentSong.category].includes(songId)) {
-            setsByCat[currentSong.category].push(songId);
+          const targetCats = currentSong.extraSets && currentSong.extraSets.length
+            ? currentSong.extraSets
+            : [currentSong.category];
+          for (const cName of targetCats) {
+            if (!setsByCat[cName]) setsByCat[cName] = [];
+            if (!setsByCat[cName].includes(songId)) setsByCat[cName].push(songId);
           }
         }
         currentSong = null;
@@ -1224,12 +1350,23 @@
             .replace(/^\.+/, '')
             .trim();
           if (cleanTitle) {
-            currentSong = { title: cleanTitle, category: currentCat, youtubeUrl: ytInRaw, lines: [], btLines: 0, totalLines: 0 };
+            currentSong = { title: cleanTitle, category: currentCat, extraSets: [], youtubeUrl: ytInRaw, lines: [], btLines: 0, totalLines: 0 };
           }
           continue;
         }
 
         if (!currentSong) continue;
+        // Support ChordPro metadata directives: {setovi: Proba, Drugi} and {yt: https://...}
+        const mSetovi = trimmed.match(/^\{setovi\s*:\s*([^}]+)\}$/i);
+        if (mSetovi) {
+          currentSong.extraSets = mSetovi[1].split(',').map(x => x.trim()).filter(Boolean);
+          continue;
+        }
+        const mYtDir = trimmed.match(/^\{yt\s*:\s*([^}]+)\}$/i);
+        if (mYtDir) {
+          currentSong.youtubeUrl = mYtDir[1].trim();
+          continue;
+        }
         // Capture first YouTube link inside song body if heading didn't have one
         if (!currentSong.youtubeUrl && ytInRaw) currentSong.youtubeUrl = ytInRaw;
 
@@ -1239,7 +1376,7 @@
         line = line.replace(/<?https?:\/\/\S+>?/gi, '');
         line = line.replace(/\*\*/g, '');
 
-        if (stripMelody) {
+        if (stripMelody && !hasInlineChordPro(line)) {
           if (isMelodyLine(line)) {
             if (currentSong.lines.length) {
               const prevIdx = currentSong.lines.length - 1;
@@ -1683,6 +1820,9 @@
       const lines = (song.content || '').split('\n');
       body.innerHTML = lines.map(line => {
         if (!line.trim()) return '<div style="height:0.65em;"></div>';
+        if (hasInlineChordPro(line)) {
+          return renderChordProLine(line, offset);
+        }
         if (isCueLine(line)) {
           const tr = transposeLineStrict(line, offset);
           return `<div><span class="line-cue">${escapeHtml(tr)}</span></div>`;
@@ -2194,7 +2334,7 @@
     document.getElementById('btnExportSingleSet').addEventListener('click', () => {
       const set = getActiveSet(); if (!set) return;
       const setSongs = set.songIds.map(id => getSong(id)).filter(Boolean);
-      const payload = { version: '4.0', singleSet: true, updatedAt: new Date().toISOString().slice(0, 10), sets: [set], songs: setSongs };
+      const payload = { version: '5.0', singleSet: true, updatedAt: new Date().toISOString().slice(0, 10), sets: [set], songs: setSongs };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2377,7 +2517,7 @@
 
     // JSON Export / Import
     document.getElementById('btnExportJson').onclick = () => {
-      const payload = { version: '4.0', updatedAt: new Date().toISOString().slice(0, 10), songs: state.songs, sets: state.sets };
+      const payload = { version: '5.0', updatedAt: new Date().toISOString().slice(0, 10), songs: state.songs, sets: state.sets };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

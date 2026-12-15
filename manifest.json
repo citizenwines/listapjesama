@@ -1,12 +1,12 @@
 {
   "name": "TS Van Ritma — Setlista",
   "short_name": "Setlista",
-  "description": "Offline aplikacija za slaganje repertoara, transpoziciju akorda, metronom i glasovno preslagivanje.",
+  "description": "Offline aplikacija za slaganje repertoara, ChordPro prikaz i transpoziciju akorda, metronom i glasovno preslagivanje.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f1f5f9",
+  "background_color": "#f3f4f6",
   "theme_color": "#ffffff",
   "lang": "hr",
   "icons": [
