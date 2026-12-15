@@ -300,9 +300,15 @@
       display: inline-flex; flex-direction: column; align-items: flex-start;
     }
     .cp-ch {
-      color: var(--chord); font-weight: 700; font-size: 0.9em;
-      line-height: 1.18; min-height: 1.18em; padding-right: 5px;
+      color: var(--chord); font-weight: 700; font-size: 0.88em;
+      line-height: 1.18; min-height: 1.18em;
       white-space: nowrap;
+    }
+    .cp-ch.has-ch {
+      padding-right: 5px;
+    }
+    .cp-ch.no-ch {
+      width: 0; padding-right: 0; overflow: hidden;
     }
     .cp-tx {
       color: var(--stage-lyric); line-height: 1.32; white-space: pre;
@@ -1023,7 +1029,8 @@
       const trimmed = line.trim();
       if (!trimmed) return false;
       if (hasLyricWords(trimmed)) return false;
-      const tokens = trimmed.split(/\s+/).filter(t => !/^(\|\|:|:\|\||\|+|n\.c\.?|\d+X|\[.*?\]|\(.*?\))$/i.test(t));
+      const noNotes = trimmed.replace(/\[[^\]]*\]|\([^\)]*\)/g, ' ');
+      const tokens = noNotes.split(/\s+/).filter(t => t && !/^(\|\|:|:\|\||\|+|n\.c\.?|\d+X|1\.|2\.|3\.|\/|—|-)$/i.test(t));
       if (!tokens.length) return false;
       let chordCount = 0;
       for (const t of tokens) if (isValidChordToken(t)) chordCount++;
@@ -1032,7 +1039,7 @@
 
     function isCueLine(line) {
       const t = line.trim();
-      return /^(FOR|UVOD|INTRO|SOLO|INSTRUMENTAL|MEĐUIGRA|INTERMEZZO|BRIDGE|OUTRO|MODULACIJA|REFREN|REF|CHORUS|VERSE|PRE-CHORUS|BREAK|END|TEMA|\d+X\s+(FOR|REF|UVOD|INTRO|SOLO|TEMA))\b/i.test(t);
+      return /^(FOR|UVOD|INTRO|SOLO|INSTRUMENTAL|MEĐUIGRA|INTERMEZZO|BRIDGE|OUTRO|MODULACIJA|REFREN|REF|PR-REF|P-REF|CHORUS|VERSE|PRE-CHORUS|BREAK|END|TEMA|\d+\s*X\s+(FOR|REF|PR-REF|P-REF|UVOD|INTRO|SOLO|TEMA))\b/i.test(t);
     }
 
     function transposeSingleChord(clean, semitones) {
@@ -1056,13 +1063,17 @@
 
     function transposeLineStrict(line, semitones) {
       if (!semitones) return line;
-      return line.split(/(\s+)/).map(part => {
-        if (!part || /^\s+$/.test(part)) return part;
-        const m = part.match(/^([\(\[\|:]*)(.+?)([\)\]\]:\|,\.\*]*)$/);
-        if (!m) return part;
-        const [, pre, core, post] = m;
-        if (!isValidChordToken(core)) return part;
-        return pre + transposeSingleChord(core, semitones) + post;
+      // Split out bracketed notes like [na strofu] so attached chords (E7[na strofu]) still transpose!
+      return line.split(/(\[[^\]]*\])/).map((chunk, idx) => {
+        if (idx % 2 === 1) return chunk; // keep [bracket note] verbatim
+        return chunk.split(/(\s+)/).map(part => {
+          if (!part || /^\s+$/.test(part)) return part;
+          const m = part.match(/^([\(\[\|:]*)(.+?)([\)\]\]:\|,\.\*]*)$/);
+          if (!m) return part;
+          const [, pre, core, post] = m;
+          if (!isValidChordToken(core)) return part;
+          return pre + transposeSingleChord(core, semitones) + post;
+        }).join('');
       }).join('');
     }
 
@@ -1117,7 +1128,7 @@
       const flushWord = () => {
         if (!currentWordSegs.length) return;
         const innerHtml = currentWordSegs.map(s =>
-          `<span class="cp-seg"><span class="cp-ch">${s.chord ? escapeHtml(s.chord) : '&nbsp;'}</span><span class="cp-tx">${escapeHtml(s.text)}</span></span>`
+          `<span class="cp-seg"><span class="cp-ch ${s.chord ? 'has-ch' : 'no-ch'}">${s.chord ? escapeHtml(s.chord) : '&nbsp;'}</span><span class="cp-tx">${escapeHtml(s.text)}</span></span>`
         ).join('');
         htmlParts.push(`<span class="cp-word">${innerHtml}</span>`);
         currentWordSegs = [];
@@ -1143,7 +1154,7 @@
               chordUsed = true;
             }
             flushWord();
-            htmlParts.push(`<span class="cp-space"><span class="cp-ch">&nbsp;</span><span class="cp-tx">${escapeHtml(p)}</span></span>`);
+            htmlParts.push(`<span class="cp-space"><span class="cp-ch no-ch">&nbsp;</span><span class="cp-tx">${escapeHtml(p)}</span></span>`);
           } else {
             currentWordSegs.push({ chord: chordUsed ? '' : seg.chord, text: p });
             chordUsed = true;
@@ -1202,10 +1213,10 @@
       if (!t) return false;
       if (/^[eHBGDAd]\|[-0-9xXhHpP\/\\|]+\|?$/.test(t)) return true;
       if (/^(?:bis|brc|brac|brač|1\.?\s*glas|2\.?\s*glas|drugi\s*glas|bas\s*linija|melodija)\b/i.test(t)) return true;
-      if (/[A-H][#b]?[hp][A-H]|[A-H][#b]?tr\.|[A-H]\[tr\.\]/i.test(t)) return true;
-      if (/(?:[A-H][#b]?-){3,}[A-H][#b]?/.test(t)) return true;
-      if (/\b(?:fis|cis|gis|dis|ais|ges|des)\b/i.test(t)) return true;
       if (hasLyricWords(t)) return false;
+      if (/[A-H][#b]?[hp][A-H]|[A-H][#b]?tr\.|[A-H]\[tr\.\]/.test(t)) return true;
+      if (/(?:[A-H][#b]?-){3,}[A-H][#b]?/.test(t)) return true;
+      if (/\b(?:fis|cis|gis|dis|ais|ges|des)\b/.test(t)) return true;
 
       const rawTokens = t.replace(/[\|\:\(\)\[\]\,\.]/g, ' ').split(/\s+/).filter(Boolean);
       if (rawTokens.length >= 4) {
@@ -2334,7 +2345,7 @@
     document.getElementById('btnExportSingleSet').addEventListener('click', () => {
       const set = getActiveSet(); if (!set) return;
       const setSongs = set.songIds.map(id => getSong(id)).filter(Boolean);
-      const payload = { version: '5.0', singleSet: true, updatedAt: new Date().toISOString().slice(0, 10), sets: [set], songs: setSongs };
+      const payload = { version: '5.1', singleSet: true, updatedAt: new Date().toISOString().slice(0, 10), sets: [set], songs: setSongs };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2517,7 +2528,7 @@
 
     // JSON Export / Import
     document.getElementById('btnExportJson').onclick = () => {
-      const payload = { version: '5.0', updatedAt: new Date().toISOString().slice(0, 10), songs: state.songs, sets: state.sets };
+      const payload = { version: '5.1', updatedAt: new Date().toISOString().slice(0, 10), songs: state.songs, sets: state.sets };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
