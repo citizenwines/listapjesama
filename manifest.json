@@ -1,13 +1,13 @@
 {
-  "name": "Van Ritma — Setlista & Akordi",
+  "name": "TS Van Ritma — Setlista",
   "short_name": "Setlista",
-  "description": "Offline aplikacija za slaganje repertoara, transpoziciju akorda i glasovno preslagivanje na gažama.",
+  "description": "Offline aplikacija za slaganje repertoara, transpoziciju akorda, metronom i glasovno preslagivanje.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b1120",
-  "theme_color": "#0f172a",
+  "background_color": "#f1f5f9",
+  "theme_color": "#ffffff",
   "lang": "hr",
   "icons": [
     {

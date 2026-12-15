@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="hr" data-theme="dark" data-palette="ocean">
+<html lang="hr" data-theme="light" data-palette="brandred">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" id="metaThemeColor" content="#0f172a" />
+  <meta name="theme-color" id="metaThemeColor" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Setlista" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -13,7 +13,25 @@
   <title>Setlista</title>
   <style>
     /* ================= THEMES & COLOR PALETTES ================= */
-    :root, [data-theme="dark"] {
+    :root, [data-theme="light"] {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #6b7280;
+      --stage-bg: #ffffff;
+      --stage-lyric: #111827;
+      --chord: #da3039;
+      --cue: #047857;
+      --cue-bg: rgba(4,120,87,0.10);
+      --danger: #dc2626;
+      --danger-bg: rgba(220,38,38,0.10);
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    [data-theme="dark"] {
       --bg: #0b1120;
       --surface: #111827;
       --card: #1e293b;
@@ -27,37 +45,20 @@
       --cue-bg: rgba(52,211,153,0.12);
       --danger: #f87171;
       --danger-bg: rgba(248,113,113,0.14);
-      --radius: 14px;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    [data-theme="light"] {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --stage-bg: #ffffff;
-      --stage-lyric: #0f172a;
-      --chord: #b45309;
-      --cue: #047857;
-      --cue-bg: rgba(4,120,87,0.10);
-      --danger: #dc2626;
-      --danger-bg: rgba(220,38,38,0.10);
     }
 
-    [data-palette="ocean"]   { --accent: #38bdf8; --accent-dark: #0284c7; --accent-soft: rgba(56,189,248,0.18); }
-    [data-palette="emerald"] { --accent: #34d399; --accent-dark: #059669; --accent-soft: rgba(52,211,153,0.18); }
-    [data-palette="amber"]   { --accent: #fbbf24; --accent-dark: #d97706; --accent-soft: rgba(251,191,36,0.18); }
-    [data-palette="violet"]  { --accent: #a78bfa; --accent-dark: #7c3aed; --accent-soft: rgba(167,139,250,0.18); }
-    [data-palette="crimson"] { --accent: #fb7185; --accent-dark: #e11d48; --accent-soft: rgba(251,113,133,0.18); }
+    /* Palettes — Default is exact TS Van Ritma icon red (#da3039) */
+    [data-palette="brandred"] { --accent: #da3039; --accent-dark: #b2272e; --accent-soft: rgba(218,48,57,0.13); }
+    [data-palette="ocean"]    { --accent: #0284c7; --accent-dark: #0369a1; --accent-soft: rgba(2,132,199,0.13); }
+    [data-palette="emerald"]  { --accent: #059669; --accent-dark: #047857; --accent-soft: rgba(5,150,105,0.13); }
+    [data-palette="amber"]    { --accent: #d97706; --accent-dark: #b45309; --accent-soft: rgba(217,119,6,0.13); }
+    [data-palette="violet"]   { --accent: #7c3aed; --accent-dark: #6d28d9; --accent-soft: rgba(124,58,237,0.13); }
 
-    [data-theme="light"][data-palette="ocean"]   { --accent: #0284c7; --accent-dark: #0369a1; --accent-soft: rgba(2,132,199,0.13); }
-    [data-theme="light"][data-palette="emerald"] { --accent: #059669; --accent-dark: #047857; --accent-soft: rgba(5,150,105,0.13); }
-    [data-theme="light"][data-palette="amber"]   { --accent: #d97706; --accent-dark: #b45309; --accent-soft: rgba(217,119,6,0.13); }
-    [data-theme="light"][data-palette="violet"]  { --accent: #7c3aed; --accent-dark: #6d28d9; --accent-soft: rgba(124,58,237,0.13); }
-    [data-theme="light"][data-palette="crimson"] { --accent: #e11d48; --accent-dark: #be123c; --accent-soft: rgba(225,29,72,0.13); }
+    [data-theme="dark"][data-palette="brandred"] { --accent: #ef444d; --accent-dark: #da3039; --accent-soft: rgba(218,48,57,0.22); }
+    [data-theme="dark"][data-palette="ocean"]    { --accent: #38bdf8; --accent-dark: #0284c7; --accent-soft: rgba(56,189,248,0.18); }
+    [data-theme="dark"][data-palette="emerald"]  { --accent: #34d399; --accent-dark: #059669; --accent-soft: rgba(52,211,153,0.18); }
+    [data-theme="dark"][data-palette="amber"]    { --accent: #fbbf24; --accent-dark: #d97706; --accent-soft: rgba(251,191,36,0.18); }
+    [data-theme="dark"][data-palette="violet"]   { --accent: #a78bfa; --accent-dark: #7c3aed; --accent-soft: rgba(167,139,250,0.18); }
 
     /* ================= BASE & FULLSCREEN LAYOUT ================= */
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -70,10 +71,9 @@
     }
     body { display: flex; flex-direction: column; }
 
-    /* Main Content — fills entire screen from status bar down to bottom nav */
     main {
       flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      padding: calc(10px + var(--safe-top)) 12px calc(74px + var(--safe-bottom));
+      padding: calc(10px + var(--safe-top)) 12px calc(72px + var(--safe-bottom));
       max-width: 920px; width: 100%; margin: 0 auto;
     }
     .hidden { display: none !important; }
@@ -83,31 +83,38 @@
     .row-nowrap { display: flex; gap: 8px; align-items: center; }
     .grow { flex: 1; min-width: 0; }
 
-    input[type="text"], input[type="search"], select, textarea {
+    input[type="text"], input[type="search"], input[type="url"], select, textarea {
       background: var(--surface); color: var(--text);
       border: 1px solid var(--border); border-radius: 12px;
       padding: 11px 14px; font-size: 1rem; width: 100%; min-height: 44px;
       font-family: inherit; touch-action: manipulation;
     }
-    textarea { font-family: inherit; font-size: 0.94rem; line-height: 1.5; }
+    textarea { font-family: Arial, Helvetica, sans-serif; font-size: 0.94rem; line-height: 1.5; tab-size: 11; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
 
-    button {
+    button, a.btn {
       background: var(--card); color: var(--text);
       border: 1px solid var(--border); border-radius: 12px;
       padding: 10px 14px; min-height: 44px; font-size: 0.92rem; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: transform 0.06s ease, background 0.12s ease;
       font-family: inherit; touch-action: manipulation; user-select: none;
+      text-decoration: none;
     }
-    button:active { transform: scale(0.96); opacity: 0.88; }
-    button.primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    button:active, a.btn:active { transform: scale(0.96); opacity: 0.88; }
+    button.primary, a.btn.primary { background: var(--accent); border-color: var(--accent-dark); color: #fff; }
     button.danger { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
     button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 8px 10px; }
-    button.sm { min-height: 40px; padding: 8px 12px; font-size: 0.86rem; border-radius: 10px; }
+    button.sm, a.btn.sm { min-height: 40px; padding: 8px 12px; font-size: 0.86rem; border-radius: 10px; }
     button:disabled { opacity: 0.35; pointer-events: none; }
 
-    /* Category Pills */
+    button.listening {
+      background: #dc2626 !important; color: #fff !important; border-color: #f87171 !important;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 50% { box-shadow: 0 0 0 10px rgba(220,38,38,0); } }
+
+    /* Category / Set Pills */
     .pills { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 8px; scrollbar-width: none; }
     .pills::-webkit-scrollbar { display: none; }
     .pill {
@@ -115,7 +122,7 @@
       background: var(--surface); border: 1px solid var(--border); color: var(--muted);
       white-space: nowrap; cursor: pointer;
     }
-    .pill.active { background: var(--accent-dark); color: #fff; border-color: var(--accent); }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
 
     /* Song List & Rock-Solid Drag */
     .song-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; position: relative; }
@@ -137,7 +144,7 @@
       background: var(--card); border: 2px solid var(--accent); border-radius: var(--radius);
       padding: 9px 10px 9px 6px; min-height: 58px;
       display: flex; align-items: center; gap: 8px;
-      box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.35);
       transform: scale(1.02);
     }
     .drag-handle {
@@ -161,9 +168,11 @@
     }
     .badge {
       font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 6px;
-      background: rgba(251,191,36,0.15); color: var(--chord); border: 1px solid rgba(251,191,36,0.35);
+      background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(218,48,57,0.28);
     }
-    .badge.cat { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .badge.neutral {
+      background: var(--bg); color: var(--muted); border-color: var(--border);
+    }
 
     /* Settings Panels */
     .panel {
@@ -191,7 +200,7 @@
       position: absolute; content: ""; height: 24px; width: 24px; left: 3px; bottom: 3px;
       background: #fff; border-radius: 50%; transition: 0.18s;
     }
-    .switch input:checked + .slider-sw { background: var(--accent-dark); }
+    .switch input:checked + .slider-sw { background: var(--accent); }
     .switch input:checked + .slider-sw:before { transform: translateX(22px); }
 
     /* Palette Swatches */
@@ -204,7 +213,24 @@
 
     input[type="range"] { width: 100%; height: 32px; accent-color: var(--accent); cursor: pointer; }
 
-    /* ================= STAGE MODE (FULLSCREEN, NO BOTTOM BAR) ================= */
+    /* Metronome Widget */
+    .metro-display {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .metro-bpm {
+      font-size: 1.55rem; font-weight: 800; color: var(--accent);
+      letter-spacing: -0.3px; min-width: 118px; text-align: center;
+    }
+    .metro-dots { display: flex; gap: 10px; justify-content: center; margin: 10px 0 12px; }
+    .metro-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--border); transition: transform 0.06s, background 0.06s;
+    }
+    .metro-dot.on { background: var(--accent); transform: scale(1.35); }
+    .metro-dot.accent-beat.on { background: var(--text); transform: scale(1.5); }
+
+    /* ================= STAGE MODE ================= */
     #stageView {
       position: fixed; inset: 0; z-index: 60; background: var(--stage-bg);
       display: flex; flex-direction: column;
@@ -214,10 +240,15 @@
       padding: calc(8px + var(--safe-top)) 12px 10px;
       display: flex; flex-direction: column; gap: 8px;
     }
-    .stage-top { display: flex; align-items: center; gap: 8px; }
+    .stage-top { display: flex; align-items: center; gap: 6px; }
     .stage-title {
-      flex: 1; font-weight: 700; font-size: 1.04rem;
+      flex: 1; font-weight: 700; font-size: 1.02rem;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .yt-btn {
+      background: #da3039 !important; border-color: #b2272e !important; color: #fff !important;
+      padding: 0 11px !important; min-height: 40px !important; font-size: 0.84rem !important;
+      border-radius: 10px !important; font-weight: 700 !important; flex-shrink: 0;
     }
     .stage-toolbar {
       display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
@@ -228,17 +259,21 @@
       min-height: 44px; padding: 6px 10px; font-size: 0.95rem; font-weight: 700;
       width: auto; min-width: 96px; flex: 1;
     }
+    /* Proportional Arial + tab-size:11 matches Google Docs 0.5in tab stops! */
     .stage-body {
       flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
       padding: 14px 14px calc(40px + var(--safe-bottom));
       max-width: 840px; width: 100%; margin: 0 auto;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
-      tab-size: 5; -moz-tab-size: 5;
-      line-height: 1.5;
+      font-family: Arial, Helvetica, -apple-system, BlinkMacSystemFont, sans-serif;
+      tab-size: 11; -moz-tab-size: 11;
+      line-height: 1.48;
     }
-    /* Long chord/FOR lines scroll horizontally instead of breaking bars across lines */
+    .stage-body.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      tab-size: 4; -moz-tab-size: 4;
+    }
     .line-chord {
-      color: var(--chord); font-weight: 700; margin-top: 4px;
+      color: var(--chord); font-weight: 600; margin-top: 4px;
       white-space: pre; overflow-x: auto; scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
@@ -254,17 +289,17 @@
       white-space: pre-wrap; word-break: break-word;
     }
 
-    /* ================= COMPACT BOTTOM NAVIGATION ================= */
+    /* ================= COMPACT 3-TAB BOTTOM NAVIGATION ================= */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: var(--surface); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-      padding: 4px 6px calc(4px + var(--safe-bottom));
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 4px 8px calc(4px + var(--safe-bottom));
     }
     .nav-btn {
       background: transparent; border: 1px solid transparent; color: var(--muted);
       flex-direction: column; gap: 2px; min-height: 48px; padding: 5px 4px;
-      font-size: 0.74rem; font-weight: 700; border-radius: 10px;
+      font-size: 0.76rem; font-weight: 700; border-radius: 10px;
     }
     .nav-btn .ico { font-size: 1.2rem; line-height: 1; }
     .nav-btn.active {
@@ -272,11 +307,6 @@
       color: var(--accent);
       border-color: var(--accent);
     }
-    .nav-btn.listening {
-      background: #dc2626 !important; color: #fff !important; border-color: #f87171 !important;
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 50% { box-shadow: 0 0 0 10px rgba(220,38,38,0); } }
 
     /* ================= UNDO SNACKBAR ================= */
     #undoBar {
@@ -284,14 +314,14 @@
       max-width: 520px; margin: 0 auto; z-index: 90;
       background: var(--card); border: 1px solid var(--accent); border-radius: 12px;
       padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
     }
     #undoText { font-size: 0.88rem; font-weight: 600; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* ================= MODALS ================= */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 100;
-      background: rgba(2, 6, 23, 0.75);
+      background: rgba(15, 23, 42, 0.62);
       display: flex; align-items: flex-end; justify-content: center;
     }
     @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
@@ -309,11 +339,20 @@
     .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .modal-foot { padding: 12px 16px calc(12px + var(--safe-bottom)); border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
 
+    /* Multi-set picker row */
+    .set-pick-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); cursor: pointer; min-height: 52px;
+    }
+    .set-pick-row.checked { background: var(--accent-soft); border-color: var(--accent); }
+    .set-pick-row input { width: 22px; height: 22px; accent-color: var(--accent); flex-shrink: 0; }
+
     /* Toast */
     #toast {
       position: fixed; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%);
-      background: var(--accent-dark); color: #fff; padding: 10px 18px; border-radius: 12px;
-      font-size: 0.9rem; font-weight: 600; z-index: 250; box-shadow: 0 6px 22px rgba(0,0,0,0.4);
+      background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 12px;
+      font-size: 0.9rem; font-weight: 600; z-index: 250; box-shadow: 0 6px 22px rgba(0,0,0,0.3);
       max-width: 92vw; text-align: center; pointer-events: none;
     }
     .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
@@ -332,7 +371,7 @@
     <section id="tabSongs">
       <div class="row-nowrap">
         <input type="search" id="songSearch" placeholder="Pretraži naslov, izvođača ili tekst..." class="grow" />
-        <button class="primary" id="btnNewSong">+ Nova</button>
+        <button class="primary" id="btnVoice">🎤 Glas</button>
       </div>
       <div id="categoryPills" class="pills"></div>
       <div id="allSongList" class="song-list"></div>
@@ -355,30 +394,55 @@
 
     <!-- TAB 3: POSTAVKE -->
     <section id="tabSettings" class="hidden">
+      <!-- Komponenta: Metronom -->
+      <div class="panel">
+        <h3>Metronom</h3>
+        <div class="metro-display">
+          <button id="btnMetroMinus" aria-label="Sporije">−5</button>
+          <div class="metro-bpm" id="metroBpmDisplay">110 BPM</div>
+          <button id="btnMetroPlus" aria-label="Brže">+5</button>
+        </div>
+        <input type="range" id="rngMetroBpm" min="40" max="220" step="1" value="110" />
+        <div class="row-nowrap" style="justify-content:space-between; font-size:0.78rem; color:var(--muted);">
+          <span>40 BPM</span>
+          <span>130 BPM</span>
+          <span>220 BPM</span>
+        </div>
+        <div class="metro-dots" id="metroDots">
+          <span class="metro-dot accent-beat"></span>
+          <span class="metro-dot"></span>
+          <span class="metro-dot"></span>
+          <span class="metro-dot"></span>
+        </div>
+        <button class="primary" id="btnMetroToggle" style="width:100%;">▶ Pokreni metronom</button>
+      </div>
+
+      <!-- Komponenta: Izgled -->
       <div class="panel">
         <h3>Izgled i paleta boja</h3>
         <div class="setting-row">
           <div>
             <div class="setting-label">Tamni način rada</div>
-            <div class="setting-sub">Tamni prikaz za gažu ili svijetli za dan</div>
+            <div class="setting-sub">Isključeno = svijetla pozadina, uključeno = tamna</div>
           </div>
           <label class="switch">
-            <input type="checkbox" id="chkDarkMode" checked />
+            <input type="checkbox" id="chkDarkMode" />
             <span class="slider-sw"></span>
           </label>
         </div>
         <div style="padding-top:12px;">
           <div class="setting-label">Paleta boja</div>
           <div class="swatches" id="paletteSwatches">
-            <button class="swatch active" data-pal="ocean" style="background:#38bdf8;" title="Plava"></button>
-            <button class="swatch" data-pal="emerald" style="background:#34d399;" title="Smaragdna"></button>
-            <button class="swatch" data-pal="amber" style="background:#fbbf24;" title="Jantarna"></button>
-            <button class="swatch" data-pal="violet" style="background:#a78bfa;" title="Ljubičasta"></button>
-            <button class="swatch" data-pal="crimson" style="background:#fb7185;" title="Crvena"></button>
+            <button class="swatch active" data-pal="brandred" style="background:#da3039;" title="TS Van Ritma crvena"></button>
+            <button class="swatch" data-pal="ocean" style="background:#0284c7;" title="Plava"></button>
+            <button class="swatch" data-pal="emerald" style="background:#059669;" title="Smaragdna"></button>
+            <button class="swatch" data-pal="amber" style="background:#d97706;" title="Jantarna"></button>
+            <button class="swatch" data-pal="violet" style="background:#7c3aed;" title="Ljubičasta"></button>
           </div>
         </div>
       </div>
 
+      <!-- Komponenta: Auto-scroll -->
       <div class="panel">
         <h3>Auto-scroll teksta</h3>
         <div class="setting-row">
@@ -394,7 +458,7 @@
         <div style="padding-top:12px;">
           <div class="row-nowrap" style="justify-content:space-between;">
             <span class="setting-label">Brzina pomicanja</span>
-            <span id="scrollSpeedLabel" class="badge cat">3 / 10</span>
+            <span id="scrollSpeedLabel" class="badge">3 / 10</span>
           </div>
           <input type="range" id="rngScrollSpeed" min="1" max="10" step="1" value="3" />
           <div class="row-nowrap" style="justify-content:space-between; font-size:0.78rem; color:var(--muted);">
@@ -404,9 +468,10 @@
         </div>
       </div>
 
+      <!-- Komponenta: Uvoz iz Google Doca -->
       <div class="panel">
         <h3>Uvoz iz Google Doca (AKTUALNO)</h3>
-        <p>U Google Docsu: <b>Datoteka → Preuzmi → Markdown (.md)</b>. Automatski uklanja duplikate, slike, linkove i melodijske linije, a zadržava taktove (`|`), akorde, `FOR` i `REF`.</p>
+        <p>U Google Docsu: <b>Datoteka → Preuzmi → Markdown (.md)</b>. Automatski čuva YouTube linkove, poravnanje akorda, taktove (`|`) i uklanja duplikate i melodijske linije.</p>
         <label class="check-row">
           <input type="checkbox" id="chkStripMelody" checked />
           Sakrij melodijske linije (bisernica, brač, prijelazi)
@@ -426,9 +491,10 @@
         </div>
       </div>
 
+      <!-- Komponenta: Dijeljenje JSON -->
       <div class="panel">
         <h3>Dijeljenje repertoara s bendom (Privatno)</h3>
-        <p>Izvezi cijeli <code>repertoar.json</code> za WhatsApp grupu benda. Kolege kliknu <b>Uvezi JSON</b> (radi i za cijelu bazu i za pojedinačni podijeljeni set).</p>
+        <p>Izvezi <code>repertoar.json</code> za WhatsApp grupu benda. Kolege kliknu <b>Uvezi JSON</b> (podržava i cijelu bazu i pojedinačni podijeljeni set).</p>
         <div class="row">
           <button class="primary grow" id="btnExportJson">Izvezi cijelu bazu</button>
           <button class="grow" id="btnImportJson">Uvezi JSON</button>
@@ -445,20 +511,20 @@
     <button class="primary sm" id="btnUndoRemove">Poništi</button>
   </div>
 
-  <!-- BOTTOM NAVIGATION: REPERTOAR -> SETOVI -> GLAS -> POSTAVKE -->
+  <!-- BOTTOM NAVIGATION: ONLY REPERTOAR, SETOVI, POSTAVKE -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="tabSongs"><span class="ico">♪</span>Repertoar</button>
     <button class="nav-btn" data-tab="tabSets"><span class="ico">☰</span>Setovi</button>
-    <button class="nav-btn" id="btnVoice"><span class="ico">🎤</span>Glas</button>
     <button class="nav-btn" data-tab="tabSettings"><span class="ico">⚙</span>Postavke</button>
   </nav>
 
-  <!-- STAGE MODE (PRIKAZ PJESME — BEZ DONJE TRAKE, KRUŽNI SWIPE + WAKE LOCK) -->
+  <!-- STAGE MODE (PRIKAZ PJESME) -->
   <div id="stageView" class="hidden">
     <div class="stage-header">
       <div class="stage-top">
         <button id="btnStageBack" aria-label="Nazad">←</button>
         <div class="stage-title" id="stageTitle">Pjesma</div>
+        <a id="btnStageYT" class="btn yt-btn hidden" href="#" target="_blank" rel="noopener noreferrer" title="Otvori na YouTubeu">▶ YT</a>
         <button id="btnStageEdit" aria-label="Uredi">✎</button>
       </div>
       <div class="stage-toolbar">
@@ -477,7 +543,21 @@
     <div id="stageBody" class="stage-body"></div>
   </div>
 
-  <!-- MODAL: ADD SONGS TO SET -->
+  <!-- MODAL: PICK WHICH SET(S) TO ADD A SONG TO -->
+  <div id="modalPickSets" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="pickSetsHeading">Dodaj u setove</h3>
+        <button class="ghost" onclick="closeModal('modalPickSets')">✕</button>
+      </div>
+      <div class="modal-body" id="pickSetsList"></div>
+      <div class="modal-foot">
+        <button class="primary" style="width:100%;" onclick="closeModal('modalPickSets')">Gotovo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD SONGS TO ACTIVE SET -->
   <div id="modalAddSongs" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
@@ -510,7 +590,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CUSTOM INPUT / CONFIRM DIALOG (REPLACES NATIVE PROMPT/CONFIRM) -->
+  <!-- MODAL: CUSTOM INPUT / CONFIRM DIALOG -->
   <div id="modalDialog" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
@@ -538,15 +618,8 @@
       <div class="modal-body">
         <input type="text" id="edTitle" placeholder="Izvođač - Naziv pjesme" />
         <div class="row-nowrap">
-          <select id="edCategory" class="grow">
-            <option value="Proba">Proba</option>
-            <option value="Svatovski">Svatovski</option>
-            <option value="Prvi">Prvi</option>
-            <option value="Drugi">Drugi</option>
-            <option value="Treći">Treći</option>
-            <option value="Ostalo">Ostalo</option>
-          </select>
-          <input type="text" id="edKey" placeholder="Tonalitet (Dm, G)" style="width:130px;" />
+          <input type="url" id="edYoutube" class="grow" placeholder="YouTube link (opcionalno)" />
+          <input type="text" id="edKey" placeholder="Tonalitet" style="width:105px;" />
         </div>
         <textarea id="edContent" rows="13" placeholder="Akordi i tekst pjesme..."></textarea>
       </div>
@@ -609,10 +682,10 @@
 
   <script>
     // =========================================================================
-    // 1. STATE & SETTINGS
+    // 1. STATE & SETTINGS (DEFAULT: LIGHT THEME + TS VAN RITMA RED #da3039)
     // =========================================================================
-    const LS_KEY = 'van_ritma_setlista_v3';
-    const MAIN_TABS = ['tabSongs', 'tabSets', 'tabSettings'];
+    const LS_KEY = 'van_ritma_setlista_v4';
+    const SWIPE_TABS = ['tabSongs', 'tabSets']; // Swipe ONLY between Repertoar & Setovi!
 
     let state = {
       songs: [],
@@ -620,37 +693,31 @@
       activeSetId: 'set-1',
       transposes: {},
       fontSize: 17,
-      theme: 'dark',
-      palette: 'ocean',
+      theme: 'light',
+      palette: 'brandred',
       scrollEnabled: false,
-      scrollSpeed: 3
+      scrollSpeed: 3,
+      metroBpm: 110
     };
 
     let currentTab = 'tabSongs';
-    let currentCategory = 'Sve';
-    let addSongCat = 'Sve';
+    let currentFilterSetId = 'ALL'; // 'ALL' or set.id — synced live with state.sets!
+    let addSongFilterSetId = 'ALL';
     let activeStageSongId = null;
     let stageNavSource = 'repertoire';
     let currentFilteredIds = [];
     let editingSongId = null;
-    let pendingImported = null; // { songs, setsByCat }
+    let pendingImported = null;
 
-    // Drag cleanup handle (guarantees ghost can NEVER get stuck on screen)
     let activeDragCleanup = null;
-
-    // Undo buffer for accidental set song removal
-    let undoItem = null; // { setId, songId, index, title, timer }
-
-    // Wake Lock
+    let undoItem = null;
     let wakeLockSentinel = null;
 
-    // Smooth rAF auto-scroll
     let scrollRunning = false;
     let scrollRafId = null;
     let scrollLastTime = 0;
     let scrollCarry = 0;
 
-    // Speech recognition
     let activeRecognition = null;
 
     const SCALE_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','B','H'];
@@ -670,9 +737,9 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(LS_KEY) || localStorage.getItem('van_ritma_setlista_v2') || localStorage.getItem('van_ritma_setlista_prod_v1');
-        if (raw) {
-          const parsed = JSON.parse(raw);
+        const rawV4 = localStorage.getItem(LS_KEY);
+        if (rawV4) {
+          const parsed = JSON.parse(rawV4);
           if (parsed && Array.isArray(parsed.songs)) {
             state = Object.assign(state, parsed);
             if (!state.sets || !state.sets.length) {
@@ -682,25 +749,44 @@
             return true;
           }
         }
+        // Migrate songs/sets from v3/v2/v1 while applying new v4 light+brandred default
+        const oldRaw = localStorage.getItem('van_ritma_setlista_v3') || localStorage.getItem('van_ritma_setlista_v2') || localStorage.getItem('van_ritma_setlista_prod_v1');
+        if (oldRaw) {
+          const old = JSON.parse(oldRaw);
+          if (old && Array.isArray(old.songs)) {
+            state.songs = old.songs;
+            if (Array.isArray(old.sets) && old.sets.length) {
+              state.sets = old.sets;
+              state.activeSetId = old.activeSetId || old.sets[0].id;
+            }
+            state.transposes = old.transposes || {};
+            state.fontSize = old.fontSize || 17;
+            saveState();
+            return true;
+          }
+        }
       } catch (e) {}
       return false;
     }
 
     function applyAppearance() {
-      const theme = state.theme || 'dark';
+      const theme = state.theme || 'light';
+      const palette = state.palette || 'brandred';
       document.documentElement.setAttribute('data-theme', theme);
-      document.documentElement.setAttribute('data-palette', state.palette || 'ocean');
-      // Dynamic iOS/Android status bar theme-color
+      document.documentElement.setAttribute('data-palette', palette);
       const metaTC = document.getElementById('metaThemeColor');
       if (metaTC) metaTC.setAttribute('content', theme === 'light' ? '#ffffff' : '#0f172a');
 
-      document.getElementById('chkDarkMode').checked = theme !== 'light';
+      document.getElementById('chkDarkMode').checked = theme === 'dark';
       document.querySelectorAll('#paletteSwatches .swatch').forEach(b => {
-        b.classList.toggle('active', b.dataset.pal === (state.palette || 'ocean'));
+        b.classList.toggle('active', b.dataset.pal === palette);
       });
       document.getElementById('chkScrollEnabled').checked = !!state.scrollEnabled;
       document.getElementById('rngScrollSpeed').value = state.scrollSpeed || 3;
       updateScrollSpeedLabel();
+
+      document.getElementById('rngMetroBpm').value = state.metroBpm || 110;
+      document.getElementById('metroBpmDisplay').textContent = (state.metroBpm || 110) + ' BPM';
     }
 
     function updateScrollSpeedLabel() {
@@ -725,7 +811,88 @@
     }
 
     // =========================================================================
-    // 2. WAKE LOCK (SPREČAVA GAŠENJE EKRANA TIJEKOM SVIRKE)
+    // 2. PRECISION WEB AUDIO METRONOME (100% OFFLINE, iOS & ANDROID SAFE)
+    // =========================================================================
+    let metroCtx = null;
+    let metroRunning = false;
+    let metroTimerId = null;
+    let metroNextNoteTime = 0;
+    let metroBeat = 0;
+
+    function playMetroClick(time, isAccent) {
+      if (!metroCtx) return;
+      const osc = metroCtx.createOscillator();
+      const gain = metroCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isAccent ? 1200 : 840, time);
+      gain.gain.setValueAtTime(isAccent ? 0.65 : 0.42, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+      osc.connect(gain);
+      gain.connect(metroCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.05);
+    }
+
+    function updateMetroDots(beatIdx) {
+      const dots = document.querySelectorAll('#metroDots .metro-dot');
+      dots.forEach((d, i) => d.classList.toggle('on', i === beatIdx));
+    }
+
+    function metroScheduler() {
+      if (!metroRunning || !metroCtx) return;
+      const lookahead = 0.1;
+      while (metroNextNoteTime < metroCtx.currentTime + lookahead) {
+        const currentBeat = metroBeat;
+        const playAt = metroNextNoteTime;
+        playMetroClick(playAt, currentBeat === 0);
+        const delayMs = Math.max(0, (playAt - metroCtx.currentTime) * 1000);
+        setTimeout(() => { if (metroRunning) updateMetroDots(currentBeat); }, delayMs);
+
+        const secPerBeat = 60.0 / Number(state.metroBpm || 110);
+        metroNextNoteTime += secPerBeat;
+        metroBeat = (metroBeat + 1) % 4;
+      }
+      metroTimerId = setTimeout(metroScheduler, 25);
+    }
+
+    function startMetronome() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return showToast('Preglednik ne podržava zvuk metronoma.');
+      if (!metroCtx) metroCtx = new AudioCtx();
+      if (metroCtx.state === 'suspended') metroCtx.resume();
+      metroRunning = true;
+      metroBeat = 0;
+      metroNextNoteTime = metroCtx.currentTime + 0.04;
+      const btn = document.getElementById('btnMetroToggle');
+      btn.textContent = '■ Zaustavi metronom';
+      btn.classList.remove('primary');
+      btn.classList.add('danger');
+      metroScheduler();
+    }
+
+    function stopMetronome() {
+      metroRunning = false;
+      if (metroTimerId) clearTimeout(metroTimerId);
+      metroTimerId = null;
+      document.querySelectorAll('#metroDots .metro-dot').forEach(d => d.classList.remove('on'));
+      const btn = document.getElementById('btnMetroToggle');
+      if (btn) {
+        btn.textContent = '▶ Pokreni metronom';
+        btn.classList.remove('danger');
+        btn.classList.add('primary');
+      }
+    }
+
+    function setMetroBpm(val) {
+      const clamped = Math.max(40, Math.min(220, Math.round(Number(val) || 110)));
+      state.metroBpm = clamped;
+      document.getElementById('rngMetroBpm').value = clamped;
+      document.getElementById('metroBpmDisplay').textContent = clamped + ' BPM';
+      saveState();
+    }
+
+    // =========================================================================
+    // 3. WAKE LOCK (SPREČAVA GAŠENJE EKRANA TIJEKOM SVIRKE)
     // =========================================================================
     async function acquireWakeLock() {
       if (!('wakeLock' in navigator)) return;
@@ -753,7 +920,7 @@
     window.addEventListener('blur', () => { if (activeDragCleanup) activeDragCleanup(); });
 
     // =========================================================================
-    // 3. CUSTOM IN-APP DIALOG (NO NATIVE PROMPT / CONFIRM)
+    // 4. CUSTOM IN-APP DIALOG
     // =========================================================================
     function showDialog({ title, message = '', inputValue = null, placeholder = '', confirmText = 'Potvrdi', danger = false, onConfirm }) {
       document.getElementById('dialogTitle').textContent = title;
@@ -785,7 +952,7 @@
     }
 
     // =========================================================================
-    // 4. TRANSPOSITION & STRICT CHORD VS LYRIC ENGINE
+    // 5. TRANSPOSITION & STRICT CHORD VS LYRIC ENGINE
     // =========================================================================
     function noteToIdx(note) {
       const n = note.replace('♯', '#').replace('♭', 'b');
@@ -833,7 +1000,6 @@
     function isChordLine(line) {
       const trimmed = line.trim();
       if (!trimmed) return false;
-      // A line with 2+ real lyric words is NEVER a chord line!
       if (hasLyricWords(trimmed)) return false;
       const tokens = trimmed.split(/\s+/).filter(t => !/^(\|\|:|:\|\||\|+|n\.c\.?|\d+X|\[.*?\]|\(.*?\))$/i.test(t));
       if (!tokens.length) return false;
@@ -879,9 +1045,9 @@
     }
 
     // =========================================================================
-    // 5. GOOGLE DOC (AKTUALNO.md) PARSER WITH BARLINE PROJECTION & DEDUP
+    // 6. GOOGLE DOC (AKTUALNO.md) PARSER — YOUTUBE, EXACT ALIGNMENT, DEDUP
     // =========================================================================
-    function expandTabs(str, size = 5) {
+    function expandTabs(str, size = 11) {
       let out = '', col = 0;
       for (const ch of str) {
         if (ch === '\t') {
@@ -898,8 +1064,8 @@
 
     function projectBarlines(chordLine, melodyLine) {
       if (chordLine.includes('|') || !melodyLine.includes('|')) return chordLine;
-      const cExp = expandTabs(chordLine, 5);
-      const mExp = expandTabs(melodyLine, 5);
+      const cExp = expandTabs(chordLine, 11);
+      const mExp = expandTabs(melodyLine, 11);
       const barCols = [];
       for (const m of mExp.matchAll(/\|+/g)) barCols.push(m.index);
       if (!barCols.length) return chordLine;
@@ -911,7 +1077,7 @@
       const out = [];
       let bIdx = 0;
       for (const ch of chords) {
-        while (bIdx < barCols.length && barCols[bIdx] <= ch.col + 1) {
+        while (bIdx < barCols.length && barCols[bIdx] <= ch.col + 2) {
           if (out.length && out[out.length - 1] !== '|') out.push('|');
           bIdx++;
         }
@@ -945,18 +1111,20 @@
     }
 
     function stripInlineTrailingMelody(line) {
-      // Only strip trailing transition notes from real lyric lines!
       if (!hasLyricWords(line)) return line;
-      // Strip trailing run of 3+ single notes (and optional | or [tr.] or [bis...]) at end of lyric line
       let cleaned = line.replace(/(?:\s+(?:[A-H][#b]?(?:\/[A-H][#b]?)?|\|)){3,}(?:\s*\[[^\]]*\])?\s*$/, '');
-      // Also strip trailing lowercase note runs (e.g. "gis ais h cis dis")
       cleaned = cleaned.replace(/(?:\s+(?:[a-h][#b]?|fis|cis|gis|dis|ais|es|as|des|ges|\|)){3,}\s*$/, '');
       return cleaned;
     }
 
+    function extractYoutubeUrl(str) {
+      const m = str.match(/https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?[^\s\)\>]+|youtu\.be\/[^\s\)\>]+)/i);
+      return m ? m[0].replace(/\\([#&()*+\-.:<=>\[\]_|~])/g, '$1') : '';
+    }
+
     function parseGoogleDocText(rawText, stripMelody = true) {
       const rawLines = rawText.split(/\r?\n/);
-      const songsMap = new Map(); // normTitle -> song object (deduplicated!)
+      const songsMap = new Map();
       const setsByCat = { Proba: [], Svatovski: [], Prvi: [], Drugi: [], Treći: [] };
 
       let currentCat = 'Proba';
@@ -966,8 +1134,8 @@
         if (!currentSong) return;
         while (currentSong.lines.length && !currentSong.lines[currentSong.lines.length - 1].trim()) currentSong.lines.pop();
         while (currentSong.lines.length && !currentSong.lines[0].trim()) currentSong.lines.shift();
-        const body = currentSong.lines.join('\n').trim();
-        if (body.length > 15) {
+        const body = currentSong.lines.join('\n').replace(/\s+$/, '');
+        if (body.trim().length > 15) {
           let detectedKey = '';
           for (const l of currentSong.lines) {
             if (isChordLine(l)) {
@@ -975,15 +1143,17 @@
               if (m) { detectedKey = m[1]; break; }
             }
           }
+          const isMono = currentSong.totalLines > 0 && (currentSong.btLines / currentSong.totalLines) >= 0.35;
 
           const normKey = normalizeHr(currentSong.title);
           let songId;
           if (songsMap.has(normKey)) {
             const existing = songsMap.get(normKey);
             songId = existing.id;
-            // Keep the more complete/longer version of the song
+            if (!existing.youtubeUrl && currentSong.youtubeUrl) existing.youtubeUrl = currentSong.youtubeUrl;
             if (body.length > existing.content.length) {
               existing.content = body;
+              existing.isMonospace = isMono;
               if (detectedKey) existing.key = detectedKey;
             }
           } else {
@@ -994,6 +1164,8 @@
               title: currentSong.title,
               category: currentSong.category,
               key: detectedKey || 'C',
+              youtubeUrl: currentSong.youtubeUrl || '',
+              isMonospace: isMono,
               content: body
             });
           }
@@ -1008,6 +1180,9 @@
       for (let i = 0; i < rawLines.length; i++) {
         let line = rawLines[i];
         if (/^\[image\d+\]:\s*<data:/i.test(line)) continue;
+
+        const hadBackticks = line.includes('`');
+        const ytInRaw = extractYoutubeUrl(line);
 
         line = line.replace(/\\([!#&()*+\-.:<=>\[\]_|~])/g, '$1');
         line = line.replace(/`/g, '');
@@ -1048,11 +1223,16 @@
             .replace(/\s*\[Official[^\]]*\]/gi, '')
             .replace(/^\.+/, '')
             .trim();
-          if (cleanTitle) currentSong = { title: cleanTitle, category: currentCat, lines: [] };
+          if (cleanTitle) {
+            currentSong = { title: cleanTitle, category: currentCat, youtubeUrl: ytInRaw, lines: [], btLines: 0, totalLines: 0 };
+          }
           continue;
         }
 
         if (!currentSong) continue;
+        // Capture first YouTube link inside song body if heading didn't have one
+        if (!currentSong.youtubeUrl && ytInRaw) currentSong.youtubeUrl = ytInRaw;
+
         if (/\]\(#/.test(trimmed) || trimmed.includes('docs.google.com/document/d/')) continue;
         line = line.replace(/\[[^\]]*\.m4a[^\]]*\]\([^\)]+\)/gi, '');
         line = line.replace(/\[[^\]]*\]\(https?:\/\/[^\)]+\)/gi, '');
@@ -1061,7 +1241,6 @@
 
         if (stripMelody) {
           if (isMelodyLine(line)) {
-            // Project barlines '|' up to previous chord line if it has none!
             if (currentSong.lines.length) {
               const prevIdx = currentSong.lines.length - 1;
               const prevLine = currentSong.lines[prevIdx];
@@ -1081,6 +1260,9 @@
           }
           continue;
         }
+        currentSong.totalLines++;
+        if (hadBackticks) currentSong.btLines++;
+        // Preserve leading spaces and tabs for exact chord alignment!
         currentSong.lines.push(line.replace(/\s+$/, ''));
       }
       flushSong();
@@ -1088,13 +1270,16 @@
     }
 
     // =========================================================================
-    // 6. RENDERING & ROCK-SOLID DRAG WITH CONTINUOUS AUTO-SCROLL
+    // 7. RENDERING, LIVE SYNCED COUNTS & MULTI-SET PICKER
     // =========================================================================
     function getActiveSet() {
       return state.sets.find(s => s.id === state.activeSetId) || state.sets[0] || null;
     }
     function getSong(id) {
       return state.songs.find(s => s.id === id) || null;
+    }
+    function getSetsForSong(songId) {
+      return state.sets.filter(set => set.songIds.includes(songId));
     }
 
     function renderActiveTab() {
@@ -1136,10 +1321,7 @@
       const bar = document.getElementById('undoBar');
       document.getElementById('undoText').textContent = `Uklonjeno: ${title}`;
       bar.classList.remove('hidden');
-      const timer = setTimeout(() => {
-        bar.classList.add('hidden');
-        undoItem = null;
-      }, 4200);
+      const timer = setTimeout(() => { bar.classList.add('hidden'); undoItem = null; }, 4200);
       undoItem = { setId: setObj.id, songId, index, title, timer };
     }
 
@@ -1150,8 +1332,7 @@
       if (targetSet && !targetSet.songIds.includes(undoItem.songId)) {
         targetSet.songIds.splice(Math.min(undoItem.index, targetSet.songIds.length), 0, undoItem.songId);
         saveState();
-        renderSetSelector();
-        renderSetSongs();
+        renderAll();
       }
       document.getElementById('undoBar').classList.add('hidden');
       undoItem = null;
@@ -1163,7 +1344,7 @@
       list.innerHTML = '';
       const set = getActiveSet();
       if (!set || !set.songIds.length) {
-        list.innerHTML = '<div class="empty-state">Set je prazan.<br>Klikni <b>+ Pjesme</b> ili reci glasom:<br><i>"Dodaj Večeras je naša fešta na listu"</i></div>';
+        list.innerHTML = '<div class="empty-state">Set je prazan.<br>Klikni <b>+ Pjesme</b> ili koristi <b>🎤 Glas</b> na Repertoaru.</div>';
         return;
       }
 
@@ -1185,7 +1366,6 @@
             <div class="song-title">${escapeHtml(song.title)}</div>
             <div class="song-sub">
               <span class="badge">${escapeHtml(shownKey)}${offset ? (offset > 0 ? ' +' + offset : ' ' + offset) : ''}</span>
-              <span class="badge cat">${escapeHtml(song.category || 'Ostalo')}</span>
             </div>
           </div>
           <button class="ghost sm" title="Ukloni iz seta" data-remove="${idx}">✕</button>
@@ -1195,8 +1375,7 @@
           e.stopPropagation();
           set.songIds.splice(idx, 1);
           saveState();
-          renderSetSelector();
-          renderSetSongs();
+          renderAll();
           showUndoRemoval(set, song.id, idx, song.title);
         });
         attachSmoothDrag(item, item.querySelector('.drag-handle'), list, set);
@@ -1252,7 +1431,6 @@
           }
         };
 
-        // Continuous rAF edge auto-scroll even when finger is held still near top/bottom
         const edgeLoop = () => {
           if (finished) return;
           const scRect = scrollContainer.getBoundingClientRect();
@@ -1310,30 +1488,70 @@
       });
     }
 
+    // Repertoar pills mirror LIVE state.sets so counts ALWAYS stay 100% synced!
     function renderCategoryPills() {
-      const cats = ['Sve', 'Proba', 'Svatovski', 'Prvi', 'Drugi', 'Treći', 'Ostalo'];
-      const counts = { Sve: state.songs.length };
-      for (const s of state.songs) {
-        const c = s.category || 'Ostalo';
-        counts[c] = (counts[c] || 0) + 1;
-      }
       const box = document.getElementById('categoryPills');
       box.innerHTML = '';
-      for (const c of cats) {
-        if (c !== 'Sve' && !counts[c]) continue;
+
+      if (currentFilterSetId !== 'ALL' && !state.sets.some(s => s.id === currentFilterSetId)) {
+        currentFilterSetId = 'ALL';
+      }
+
+      const allBtn = document.createElement('button');
+      allBtn.className = 'pill' + (currentFilterSetId === 'ALL' ? ' active' : '');
+      allBtn.textContent = `Sve (${state.songs.length})`;
+      allBtn.onclick = () => { currentFilterSetId = 'ALL'; renderCategoryPills(); renderAllSongs(); };
+      box.appendChild(allBtn);
+
+      for (const s of state.sets) {
         const b = document.createElement('button');
-        b.className = 'pill' + (currentCategory === c ? ' active' : '');
-        b.textContent = `${c} (${counts[c] || 0})`;
-        b.onclick = () => { currentCategory = c; renderCategoryPills(); renderAllSongs(); };
+        b.className = 'pill' + (currentFilterSetId === s.id ? ' active' : '');
+        b.textContent = `${s.name} (${s.songIds.length})`;
+        b.onclick = () => { currentFilterSetId = s.id; renderCategoryPills(); renderAllSongs(); };
         box.appendChild(b);
       }
+    }
+
+    function openPickSetsModal(songId) {
+      const song = getSong(songId);
+      if (!song) return;
+      document.getElementById('pickSetsHeading').textContent = song.title;
+      const box = document.getElementById('pickSetsList');
+      box.innerHTML = '';
+
+      for (const set of state.sets) {
+        const hasSong = set.songIds.includes(song.id);
+        const row = document.createElement('label');
+        row.className = 'set-pick-row' + (hasSong ? ' checked' : '');
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:700; font-size:0.95rem;">${escapeHtml(set.name)}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${set.songIds.length} pjesama</div>
+          </div>
+          <input type="checkbox" ${hasSong ? 'checked' : ''} />
+        `;
+        const chk = row.querySelector('input');
+        chk.addEventListener('change', () => {
+          if (chk.checked) {
+            if (!set.songIds.includes(song.id)) set.songIds.push(song.id);
+            row.classList.add('checked');
+          } else {
+            set.songIds = set.songIds.filter(id => id !== song.id);
+            row.classList.remove('checked');
+          }
+          row.querySelector('div div:last-child').textContent = `${set.songIds.length} pjesama`;
+          saveState();
+          renderAll();
+        });
+        box.appendChild(row);
+      }
+      openModal('modalPickSets');
     }
 
     function renderAllSongs() {
       const q = normalizeHr(document.getElementById('songSearch').value || '');
       const list = document.getElementById('allSongList');
       list.innerHTML = '';
-      const activeSet = getActiveSet();
 
       if (!state.songs.length) {
         list.innerHTML = '<div class="empty-state">Repertoar je prazan.<br>Otvori <b>⚙ Postavke</b> i učitaj svoj <b>AKTUALNO.md</b> ili <b>repertoar.json</b>.</div>';
@@ -1341,8 +1559,16 @@
         return;
       }
 
-      const filtered = state.songs.filter(s => {
-        if (currentCategory !== 'Sve' && (s.category || 'Ostalo') !== currentCategory) return false;
+      let baseList = state.songs;
+      if (currentFilterSetId !== 'ALL') {
+        const filterSet = state.sets.find(s => s.id === currentFilterSetId);
+        if (filterSet) {
+          // Preserve exact order of that set!
+          baseList = filterSet.songIds.map(id => getSong(id)).filter(Boolean);
+        }
+      }
+
+      const filtered = baseList.filter(s => {
         if (!q) return true;
         return normalizeHr(s.title).includes(q) || normalizeHr(s.content).includes(q);
       });
@@ -1355,7 +1581,11 @@
 
       const frag = document.createDocumentFragment();
       filtered.forEach(song => {
-        const inSet = activeSet && activeSet.songIds.includes(song.id);
+        const setsWithSong = getSetsForSong(song.id);
+        const offset = state.transposes[song.id] || 0;
+        const shownKey = transposeSingleChord(song.key || 'C', offset);
+        const setLabel = setsWithSong.length ? `Setovi (${setsWithSong.length})` : '+ Set';
+
         const item = document.createElement('div');
         item.className = 'song-item';
         item.style.paddingLeft = '12px';
@@ -1363,24 +1593,17 @@
           <div class="song-meta">
             <div class="song-title">${escapeHtml(song.title)}</div>
             <div class="song-sub">
-              <span class="badge">${escapeHtml(song.key || 'C')}</span>
-              <span class="badge cat">${escapeHtml(song.category || 'Ostalo')}</span>
+              <span class="badge">${escapeHtml(shownKey)}</span>
+              ${setsWithSong.slice(0, 2).map(st => `<span class="badge neutral">${escapeHtml(st.name)}</span>`).join('')}
             </div>
           </div>
-          <button class="sm ${inSet ? '' : 'primary'}" data-add="${song.id}">${inSet ? 'U setu ✓' : '+ Set'}</button>
+          <button class="sm ${setsWithSong.length ? '' : 'primary'}" data-pick="${song.id}">${setLabel}</button>
           <button class="ghost sm" data-edit="${song.id}" title="Uredi">✎</button>
         `;
         item.querySelector('.song-meta').onclick = () => openStage(song.id, 'repertoire');
-        item.querySelector('[data-add]').onclick = (e) => {
+        item.querySelector('[data-pick]').onclick = (e) => {
           e.stopPropagation();
-          if (!activeSet) return;
-          if (!activeSet.songIds.includes(song.id)) {
-            activeSet.songIds.push(song.id);
-            saveState();
-            e.target.textContent = 'U setu ✓';
-            e.target.classList.remove('primary');
-            showToast('Dodano u ' + activeSet.name);
-          }
+          openPickSetsModal(song.id);
         };
         item.querySelector('[data-edit]').onclick = (e) => { e.stopPropagation(); openEditor(song.id); };
         frag.appendChild(item);
@@ -1389,7 +1612,7 @@
     }
 
     // =========================================================================
-    // 7. STAGE MODE + CIRCULAR SWIPE + WAKE LOCK + SMOOTH AUTO-SCROLL
+    // 8. STAGE MODE + YOUTUBE LINK + CIRCULAR SWIPE + WAKE LOCK
     // =========================================================================
     function getStageListIds() {
       if (stageNavSource === 'set') {
@@ -1424,6 +1647,15 @@
       const offset = state.transposes[song.id] || 0;
       document.getElementById('stageTitle').textContent = song.title;
 
+      // YouTube button
+      const ytBtn = document.getElementById('btnStageYT');
+      if (song.youtubeUrl) {
+        ytBtn.href = song.youtubeUrl;
+        ytBtn.classList.remove('hidden');
+      } else {
+        ytBtn.classList.add('hidden');
+      }
+
       const scrollBtn = document.getElementById('btnStageScroll');
       scrollBtn.classList.toggle('hidden', !state.scrollEnabled);
       scrollBtn.textContent = scrollRunning ? '⏸' : '▶';
@@ -1446,6 +1678,7 @@
       }
 
       const body = document.getElementById('stageBody');
+      body.classList.toggle('mono', !!song.isMonospace);
       body.style.fontSize = (state.fontSize || 17) + 'px';
       const lines = (song.content || '').split('\n');
       body.innerHTML = lines.map(line => {
@@ -1467,12 +1700,10 @@
       if (!ids.length) return;
       const idx = ids.indexOf(activeStageSongId);
       if (idx === -1) return;
-      // Circular wrap: after last song -> 1st song; before 1st song -> last song
       const nextIdx = (idx + dir + ids.length) % ids.length;
       openStage(ids[nextIdx], stageNavSource);
     }
 
-    // Circular Swipe Left/Right inside Stage View (ignores horizontal scroll inside wide chord lines)
     (function setupStageSwipe() {
       const el = document.getElementById('stageBody');
       let sx = 0, sy = 0, st = 0, ignore = false;
@@ -1491,13 +1722,12 @@
         const dt = Date.now() - st;
         sx = 0;
         if (dt < 550 && Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-          if (dx < 0) navigateStageCircular(1);  // swipe left -> sljedeća (10 -> 1)
-          else navigateStageCircular(-1);        // swipe right -> prethodna (1 -> 10)
+          if (dx < 0) navigateStageCircular(1);
+          else navigateStageCircular(-1);
         }
       }, { passive: true });
     })();
 
-    // Smooth rAF Auto-scroll
     function startAutoScroll() {
       scrollRunning = true;
       scrollLastTime = performance.now();
@@ -1536,13 +1766,15 @@
     }
 
     // =========================================================================
-    // 8. GLOBAL SCREEN SWIPE FOR TABS (REPERTOAR <-> SETOVI <-> POSTAVKE)
+    // 9. SWIPE ONLY BETWEEN REPERTOAR AND SETOVI (NEVER SWIPE TO POSTAVKE)
     // =========================================================================
     (function setupMainTabSwipe() {
       const mainEl = document.getElementById('mainScroll');
       let sx = 0, sy = 0, st = 0, blocked = false;
       mainEl.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1 || activeDragCleanup) { blocked = true; return; }
+        if (e.touches.length !== 1 || activeDragCleanup || !SWIPE_TABS.includes(currentTab)) {
+          blocked = true; return;
+        }
         if (e.target.closest('.pills, .drag-handle, input[type="range"], input, select, textarea')) {
           blocked = true; return;
         }
@@ -1553,7 +1785,7 @@
       }, { passive: true });
       mainEl.addEventListener('touchend', (e) => {
         if (blocked || !sx || e.changedTouches.length !== 1 || activeDragCleanup) return;
-        // Do not swipe tabs if stage or any modal is open
+        if (!SWIPE_TABS.includes(currentTab)) return;
         if (!document.getElementById('stageView').classList.contains('hidden')) return;
         if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
         const dx = e.changedTouches[0].clientX - sx;
@@ -1561,19 +1793,14 @@
         const dt = Date.now() - st;
         sx = 0;
         if (dt < 500 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-          const idx = MAIN_TABS.indexOf(currentTab);
-          if (idx === -1) return;
-          // User spec: on Repertoar (0), swipe right (dx > 0) -> Setovi (1), swipe left (dx < 0) -> Postavke (2)
-          const nextIdx = dx > 0
-            ? (idx + 1) % MAIN_TABS.length
-            : (idx - 1 + MAIN_TABS.length) % MAIN_TABS.length;
-          switchTab(MAIN_TABS[nextIdx]);
+          // Toggle strictly between tabSongs (Repertoar) and tabSets (Setovi)
+          switchTab(currentTab === 'tabSongs' ? 'tabSets' : 'tabSongs');
         }
       }, { passive: true });
     })();
 
     // =========================================================================
-    // 9. FUZZY CROATIAN VOICE COMMAND PARSER + AUTO-STOP MIC
+    // 10. FUZZY CROATIAN VOICE COMMAND PARSER + AUTO-STOP MIC
     // =========================================================================
     function normalizeHr(str) {
       return (str || '').toLowerCase()
@@ -1673,7 +1900,6 @@
 
       const VERBS = '(?:dodaj|ubaci|uvrsti|stavi|prebaci|pomakni|pomeri|premjesti|postavi)';
 
-      // 1. IZMEĐU A i B
       let m = cmd.match(new RegExp(VERBS + '\\s+(.+?)\\s+izmedj?u\\s+(.+?)\\s+i\\s+(.+)'));
       if (m) {
         const sX = findBestSong(m[1]), sA = findBestSong(m[2]), sB = findBestSong(m[3]);
@@ -1687,7 +1913,6 @@
         return showToast(`"${sX.title}" ubačena između (${set.name}).`);
       }
 
-      // 2. NA POČETAK / VRH / N. MJESTO
       m = cmd.match(new RegExp(VERBS + '\\s+(.+?)\\s+na\\s+(.+?)(?:\\s+(?:mjesto|mesto|poziciju))?$'));
       if (m && !/\b(listu|popis|set|kraj|dno)\b/.test(m[2])) {
         const pos = parsePositionWord(m[2]);
@@ -1700,7 +1925,6 @@
         }
       }
 
-      // 3. POSLIJE / NAKON / IZA
       m = cmd.match(new RegExp(VERBS + '\\s+(.+?)\\s+(?:poslije|posle|nakon|iza)\\s+(.+)'));
       if (m) {
         const sX = findBestSong(m[1]), sY = findBestSong(m[2]);
@@ -1712,7 +1936,6 @@
         return showToast(`"${sX.title}" poslije "${sY.title}".`);
       }
 
-      // 4. PRIJE / ISPRED
       m = cmd.match(new RegExp(VERBS + '\\s+(.+?)\\s+(?:prije|pre|ispred)\\s+(.+)'));
       if (m) {
         const sX = findBestSong(m[1]), sY = findBestSong(m[2]);
@@ -1724,7 +1947,6 @@
         return showToast(`"${sX.title}" prije "${sY.title}".`);
       }
 
-      // 5. IZBACI / MAKNI / OBRIŠI
       m = cmd.match(/(?:izbaci|makni|ukloni|obrisi|skini)\s+(.+)/);
       if (m) {
         const sX = findBestSong(m[1]);
@@ -1734,14 +1956,12 @@
         return showToast(`Izbacio "${sX.title}" (${set.name}).`);
       }
 
-      // 6. OTVORI / POKAŽI / SVIRAJ
       m = cmd.match(/(?:otvori|pokazi|sviraj|prikazi)\s+(.+)/);
       if (m) {
         const sX = findBestSong(m[1]);
         if (sX) { closeModal('modalVoice'); openStage(sX.id, 'set'); return; }
       }
 
-      // 7. JEDNOSTAVNO DODAJ / UBACI / UVRSTI
       m = cmd.match(new RegExp(VERBS + '\\s+(.+)'));
       if (m) {
         const targetText = m[1];
@@ -1760,7 +1980,7 @@
     }
 
     // =========================================================================
-    // 10. MODALS, EDITOR & SHARE SINGLE SET
+    // 11. MODALS, EDITOR & EVENTS
     // =========================================================================
     function openModal(id) {
       if (activeDragCleanup) activeDragCleanup();
@@ -1772,40 +1992,49 @@
     }
     window.closeModal = closeModal;
 
-    function openEditor(songId = null) {
+    function openEditor(songId) {
       editingSongId = songId;
-      const song = songId ? getSong(songId) : null;
-      document.getElementById('editorHeading').textContent = song ? 'Uredi pjesmu' : 'Nova pjesma';
-      document.getElementById('edTitle').value = song ? song.title : '';
-      document.getElementById('edCategory').value = song ? (song.category || 'Proba') : 'Proba';
-      document.getElementById('edKey').value = song ? (song.key || 'C') : 'C';
-      document.getElementById('edContent').value = song ? (song.content || '') : '';
-      document.getElementById('btnDeleteSong').classList.toggle('hidden', !song);
+      const song = getSong(songId);
+      if (!song) return;
+      document.getElementById('editorHeading').textContent = 'Uredi pjesmu';
+      document.getElementById('edTitle').value = song.title || '';
+      document.getElementById('edYoutube').value = song.youtubeUrl || '';
+      document.getElementById('edKey').value = song.key || 'C';
+      document.getElementById('edContent').value = song.content || '';
+      document.getElementById('btnDeleteSong').classList.remove('hidden');
       openModal('modalEditor');
     }
 
     function renderAddSongsModal() {
       const q = normalizeHr(document.getElementById('addSongSearch').value || '');
       const set = getActiveSet();
-      const cats = ['Sve', 'Proba', 'Svatovski', 'Prvi', 'Drugi', 'Treći', 'Ostalo'];
       const pillsBox = document.getElementById('addSongCatPills');
       pillsBox.innerHTML = '';
-      cats.forEach(c => {
+
+      const allB = document.createElement('button');
+      allB.className = 'pill' + (addSongFilterSetId === 'ALL' ? ' active' : '');
+      allB.textContent = `Sve (${state.songs.length})`;
+      allB.onclick = () => { addSongFilterSetId = 'ALL'; renderAddSongsModal(); };
+      pillsBox.appendChild(allB);
+
+      for (const s of state.sets) {
         const b = document.createElement('button');
-        b.className = 'pill' + (addSongCat === c ? ' active' : '');
-        b.textContent = c;
-        b.onclick = () => { addSongCat = c; renderAddSongsModal(); };
+        b.className = 'pill' + (addSongFilterSetId === s.id ? ' active' : '');
+        b.textContent = `${s.name} (${s.songIds.length})`;
+        b.onclick = () => { addSongFilterSetId = s.id; renderAddSongsModal(); };
         pillsBox.appendChild(b);
-      });
+      }
+
+      let pool = state.songs;
+      if (addSongFilterSetId !== 'ALL') {
+        const fs = state.sets.find(x => x.id === addSongFilterSetId);
+        if (fs) pool = fs.songIds.map(id => getSong(id)).filter(Boolean);
+      }
 
       const list = document.getElementById('addSongList');
       list.innerHTML = '';
       const frag = document.createDocumentFragment();
-      state.songs.filter(s => {
-        if (addSongCat !== 'Sve' && (s.category || 'Ostalo') !== addSongCat) return false;
-        if (!q) return true;
-        return normalizeHr(s.title).includes(q);
-      }).forEach(s => {
+      pool.filter(s => !q || normalizeHr(s.title).includes(q)).forEach(s => {
         const inSet = set && set.songIds.includes(s.id);
         const div = document.createElement('div');
         div.className = 'song-item';
@@ -1813,7 +2042,7 @@
         div.innerHTML = `
           <div class="song-meta">
             <div class="song-title">${escapeHtml(s.title)}</div>
-            <div class="song-sub"><span class="badge">${escapeHtml(s.key || 'C')}</span><span class="badge cat">${escapeHtml(s.category || 'Ostalo')}</span></div>
+            <div class="song-sub"><span class="badge">${escapeHtml(s.key || 'C')}</span></div>
           </div>
           <button class="sm ${inSet ? 'danger' : 'primary'}">${inSet ? 'Ukloni' : '+ Dodaj'}</button>
         `;
@@ -1821,7 +2050,7 @@
           if (!set) return;
           if (inSet) set.songIds = set.songIds.filter(id => id !== s.id);
           else set.songIds.push(s.id);
-          saveState(); renderSetSelector(); renderSetSongs(); renderAddSongsModal();
+          saveState(); renderAll(); renderAddSongsModal();
         };
         frag.appendChild(div);
       });
@@ -1832,16 +2061,13 @@
       return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    // =========================================================================
-    // 11. EVENT LISTENERS & NAVIGATION
-    // =========================================================================
     function switchTab(tabId) {
       if (activeDragCleanup) activeDragCleanup();
       currentTab = tabId;
       document.querySelectorAll('.nav-btn[data-tab]').forEach(b => {
         b.classList.toggle('active', b.dataset.tab === tabId);
       });
-      MAIN_TABS.forEach(id => {
+      ['tabSongs','tabSets','tabSettings'].forEach(id => {
         document.getElementById(id).classList.toggle('hidden', id !== tabId);
       });
       document.getElementById('mainScroll').scrollTop = 0;
@@ -1851,6 +2077,15 @@
     document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+
+    // Metronome listeners
+    document.getElementById('btnMetroToggle').addEventListener('click', () => {
+      if (metroRunning) stopMetronome();
+      else startMetronome();
+    });
+    document.getElementById('rngMetroBpm').addEventListener('input', (e) => setMetroBpm(e.target.value));
+    document.getElementById('btnMetroMinus').addEventListener('click', () => setMetroBpm((state.metroBpm || 110) - 5));
+    document.getElementById('btnMetroPlus').addEventListener('click', () => setMetroBpm((state.metroBpm || 110) + 5));
 
     // Settings
     document.getElementById('chkDarkMode').addEventListener('change', (e) => {
@@ -1892,7 +2127,7 @@
           const id = 'set-' + Date.now();
           state.sets.push({ id, name, songIds: [] });
           state.activeSetId = id;
-          saveState(); renderSetSelector(); renderSetSongs();
+          saveState(); renderAll();
         }
       });
     });
@@ -1905,7 +2140,7 @@
         confirmText: 'Spremi',
         onConfirm: (name) => {
           set.name = name;
-          saveState(); renderSetSelector();
+          saveState(); renderAll();
         }
       });
     });
@@ -1920,12 +2155,13 @@
         onConfirm: () => {
           state.sets = state.sets.filter(s => s.id !== set.id);
           state.activeSetId = state.sets[0].id;
-          saveState(); renderSetSelector(); renderSetSongs();
+          saveState(); renderAll();
         }
       });
     });
     document.getElementById('btnAddSongsToSet').addEventListener('click', () => {
       document.getElementById('addSongSearch').value = '';
+      addSongFilterSetId = 'ALL';
       renderAddSongsModal();
       openModal('modalAddSongs');
     });
@@ -1958,7 +2194,7 @@
     document.getElementById('btnExportSingleSet').addEventListener('click', () => {
       const set = getActiveSet(); if (!set) return;
       const setSongs = set.songIds.map(id => getSong(id)).filter(Boolean);
-      const payload = { version: '3.0', singleSet: true, updatedAt: new Date().toISOString().slice(0, 10), sets: [set], songs: setSongs };
+      const payload = { version: '4.0', singleSet: true, updatedAt: new Date().toISOString().slice(0, 10), sets: [set], songs: setSongs };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1975,22 +2211,21 @@
       clearTimeout(searchTimer);
       searchTimer = setTimeout(renderAllSongs, 90);
     });
-    document.getElementById('btnNewSong').addEventListener('click', () => openEditor(null));
 
     // Stage controls
     document.getElementById('btnStageBack').onclick = closeStage;
     document.getElementById('btnStageEdit').onclick = () => openEditor(activeStageSongId);
     document.getElementById('btnTransDown').onclick = () => {
       state.transposes[activeStageSongId] = (state.transposes[activeStageSongId] || 0) - 1;
-      saveState(); renderStage();
+      saveState(); renderStage(); renderActiveTab();
     };
     document.getElementById('btnTransUp').onclick = () => {
       state.transposes[activeStageSongId] = (state.transposes[activeStageSongId] || 0) + 1;
-      saveState(); renderStage();
+      saveState(); renderStage(); renderActiveTab();
     };
     document.getElementById('stageKeySelect').onchange = (e) => {
       state.transposes[activeStageSongId] = parseInt(e.target.value, 10) || 0;
-      saveState(); renderStage();
+      saveState(); renderStage(); renderActiveTab();
     };
     document.getElementById('btnFontDown').onclick = () => { state.fontSize = Math.max(13, (state.fontSize || 17) - 2); saveState(); renderStage(); };
     document.getElementById('btnFontUp').onclick = () => { state.fontSize = Math.min(28, (state.fontSize || 17) + 2); saveState(); renderStage(); };
@@ -2000,19 +2235,14 @@
     document.getElementById('btnSaveSong').onclick = () => {
       const title = document.getElementById('edTitle').value.trim();
       if (!title) return showToast('Unesi naziv pjesme.');
-      const data = {
-        title,
-        category: document.getElementById('edCategory').value,
-        key: document.getElementById('edKey').value.trim() || 'C',
-        content: document.getElementById('edContent').value
-      };
-      if (editingSongId) {
-        const s = getSong(editingSongId);
-        if (s) Object.assign(s, data);
-      } else {
-        state.songs.unshift({ id: 's-' + Date.now(), ...data });
+      const s = getSong(editingSongId);
+      if (s) {
+        s.title = title;
+        s.youtubeUrl = document.getElementById('edYoutube').value.trim();
+        s.key = document.getElementById('edKey').value.trim() || 'C';
+        s.content = document.getElementById('edContent').value;
       }
-      saveState(); closeModal('modalEditor'); renderActiveTab();
+      saveState(); closeModal('modalEditor'); renderAll();
       if (activeStageSongId === editingSongId && !document.getElementById('stageView').classList.contains('hidden')) renderStage();
       showToast('Pjesma spremljena.');
     };
@@ -2028,7 +2258,7 @@
           state.songs = state.songs.filter(x => x.id !== editingSongId);
           state.sets.forEach(set => { set.songIds = set.songIds.filter(id => id !== editingSongId); });
           saveState(); closeModal('modalEditor'); closeStage();
-          renderActiveTab(); showToast('Pjesma obrisana.');
+          renderAll(); showToast('Pjesma obrisana.');
         }
       });
     };
@@ -2056,9 +2286,9 @@
       rec.continuous = false;
       rec.interimResults = true;
       const st = document.getElementById('voiceStatus');
-      const navMic = document.getElementById('btnVoice');
+      const vBtn = document.getElementById('btnVoice');
       st.textContent = 'Slušam... govori jasno na hrvatskom';
-      navMic.classList.add('listening');
+      vBtn.classList.add('listening');
 
       let handled = false;
       rec.onresult = (e) => {
@@ -2072,7 +2302,7 @@
         document.getElementById('voiceTextInput').value = live;
         if (finalTxt.trim()) {
           handled = true;
-          stopSpeechMic(); // Immediately stop mic after command!
+          stopSpeechMic();
           st.textContent = 'Izvršeno: "' + finalTxt.trim() + '"';
           executeVoiceCommand(finalTxt.trim());
         } else {
@@ -2086,7 +2316,7 @@
           : 'Greška mikrofona (' + e.error + '). Pokušaj ponovno.';
       };
       rec.onend = () => {
-        navMic.classList.remove('listening');
+        vBtn.classList.remove('listening');
         activeRecognition = null;
       };
       rec.start();
@@ -2098,10 +2328,11 @@
       const res = parseGoogleDocText(rawText, strip);
       if (!res.songs.length) return showToast('Nisam pronašao pjesme. Provjeri da si izvezao kao Markdown (.md).');
       pendingImported = res;
+      const ytCount = res.songs.filter(s => s.youtubeUrl).length;
       const breakdown = Object.entries(res.setsByCat)
         .filter(([, ids]) => ids.length > 0)
         .map(([k, ids]) => `${k}: ${ids.length}`).join(', ');
-      document.getElementById('importSummary').textContent = `Pronađeno ${res.songs.length} jedinstvenih pjesama (${breakdown})`;
+      document.getElementById('importSummary').textContent = `Pronađeno ${res.songs.length} pjesama (${ytCount} s YouTube linkom) — ${breakdown}`;
       document.getElementById('importPreview').classList.remove('hidden');
     }
 
@@ -2144,9 +2375,9 @@
       switchTab('tabSongs');
     };
 
-    // JSON Export / Import (handles both full DB and single shared set!)
+    // JSON Export / Import
     document.getElementById('btnExportJson').onclick = () => {
-      const payload = { version: '3.0', updatedAt: new Date().toISOString().slice(0, 10), songs: state.songs, sets: state.sets };
+      const payload = { version: '4.0', updatedAt: new Date().toISOString().slice(0, 10), songs: state.songs, sets: state.sets };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2163,7 +2394,6 @@
           const data = JSON.parse(reader.result);
           if (!Array.isArray(data.songs)) throw new Error();
           if (data.singleSet && Array.isArray(data.sets) && data.sets.length === 1) {
-            // Merge songs + add/update that single set
             const existingById = new Map(state.songs.map(s => [s.id, s]));
             data.songs.forEach(s => { if (!existingById.has(s.id)) state.songs.push(s); });
             const incomingSet = data.sets[0];

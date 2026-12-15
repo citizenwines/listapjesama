@@ -1,4 +1,4 @@
-const CACHE_NAME = 'setlista-vr-v3';
+const CACHE_NAME = 'setlista-vr-v4';
 const ASSETS = [
   './',
   './index.html',
