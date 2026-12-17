@@ -1,0 +1,21 @@
+RITMO v6 — ČISTA VERZIJA ZA GITHUB & OPTIMIZIRANI FIREBASE
+==========================================================
+
+Tehničke nadogradnje i optimizacija za 500+ pjesama (T1–T10):
+- Firebase spremanje po pojedinoj pjesmi (/v6/songs/{id}) s laganim indeksom revizija (/v6/meta/songRevs) — umjesto slanja svih pjesama pri svakoj izmjeni.
+- Snapshotovi (/v6/snapshots), Povijest (/v6/history) i slike nota (/v6/images) odvojeni od redovnog autosavea i učitavaju se po potrebi.
+- Sigurna normalizacija praznih nizova iz Firebasea i pametno spajanje izmjena po segmentima bez gaženja tuđeg rada.
+- Popravljen povratni .md uvoz/izvoz (notni zapisi, tonovi, instrumentali, modulacije i audio linkovi).
+- Poboljšana dvosmjerna sinkronizacija taktova (brisanje taktova i čuvanje oktava/trajanja po pojedinom taktu).
+- Potpuna pokrivenost zaključavanja segmenata, povijesti promjena i Undo/Redo radnji (bez trzanja kod slika nota).
+- Reprodukcija notnog zapisa poštuje znakove ponavljanja (|: ... :|).
+- Service Worker koristi Network-First za vlastite datoteke (ažuriranja s GitHuba vide se odmah) i zaobilazi Firebase zahtjeve.
+
+Funkcionalne novosti (F2–F8):
+- F2: Drag & Drop preslagivanje pjesama u lijevom popisu i zasebno unutar svakog seta/taga + Prethodna/Sljedeća i swipe u Probi/Gaži.
+- F3: Auto-scroll s brzinom 1–10 i Puni ekran (Stage Fullscreen) s plutajućim kontrolama.
+- F4: Vizualno isticanje riječi u stihu na koju je vezan ugrađeni notni zapis.
+- F5: Čisti ispis i izvoz u A4 PDF (gumb 🖨 PDF i @media print stilovi).
+- F6: Grupiranje osminki/šesnaestinki gredama (beamovi) u notnom zapisu + brzina vježbanja 50% / 75% / 100%.
+- F7: Redo brisanja pjesama (↷) u lijevom izborniku + klikabilni gumb "↶ Poništi" u obavijesti na dnu ekrana.
+- F8: Pretraga i po stihovima unutar pjesama + 5 načina sortiranja popisa.
