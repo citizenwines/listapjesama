@@ -1,0 +1,55 @@
+RITMO GAŽA v1 — MOBILNA APLIKACIJA POVEZANA S RITMO-om
+======================================================
+
+1. OBJAVA NA GITHUB PAGES (100 % PRIVATNO)
+------------------------------------------
+Nijedan podatak benda, ime člana, naziv pjesme ni adresa Firebase baze
+nije ugrađen u ove datoteke.
+
+1. Na GitHubu kreiraj novi javni repozitorij (npr. ritmo-gaza) ili
+   zamijeni sve datoteke u starom repozitoriju `setlista`.
+2. Učitaj SVE datoteke iz ove arhive (povuci same datoteke na glavnu razinu):
+   - index.html
+   - style.css
+   - app.js
+   - sync.js
+   - audio.js
+   - voice.js
+   - manifest.json
+   - sw.js
+   - icon-192.png
+   - icon-512.png
+   - apple-touch-icon.png
+3. U Settings -> Pages odaberi Branch: main / (root) i klikni Save.
+4. Pričekaj 1–2 minute i otvori svoj link:
+   https://<korisnicko-ime>.github.io/<naziv-repozitorija>/
+
+2. POVEZIVANJE S RITMO BAZOM (JEDNOKRATNO)
+------------------------------------------
+1. Pri prvom otvaranju aplikacije zalijepi isti privatni Firebase URL
+   koji koristiš u aplikaciji RITMO (https://...firebasedatabase.app)
+   i klikni "Poveži s RITMO bazom".
+2. Aplikacija odmah preuzima sve pjesme i tagove iz RITMO-a (/v6/songs)
+   te ih sprema lokalno u memoriju mobitela (100 % offline na gaži).
+3. Za ostatak benda: u tabu Postavke klikni "Kopiraj privatni link za bend"
+   i pošalji ga u WhatsApp grupu benda. Kad kolega otvori link, baza se
+   automatski povezuje (i odmah skriva iz adresne trake).
+
+3. INSTALACIJA NA MOBITEL (POČETNI ZASLON)
+------------------------------------------
+- iPhone: otvori link u Safariju -> ikona Dijeli -> "Dodaj na početni zaslon"
+- Android: otvori link u Chromeu -> tri točkice -> "Dodaj na početni zaslon"
+
+4. KAKO RADI NA PROBI I GAŽI
+----------------------------
+- Tab REPERTOAR: Prikazuje sve pjesme i tagove iz RITMO-a (automatski se
+  ažuriraju kad nešto urediš u RITMO-u). Gumb 🎤 Glas omogućuje glasovno
+  dodavanje/preslagivanje, a tražilica nudi brzu pretragu na Chordifyju ako
+  pjesma nije u repertoaru.
+- Tab SETOVI: Kreiranje živih setova za konkretnu probu ili svirku (prazan
+  set ili kopija cijelog RITMO taga), Drag & Drop preslagivanje, 4s Undo
+  kod brisanja i AUTOMATSKA LIVE SINKRONIZACIJA cijelom bendu (/v6/liveSets).
+- PRIKAZ PJESME (GAŽA): 1:1 preslika modula Gaža iz RITMO-a (akordi, boje
+  teksta, napomene, FOR/UVOD taktovi s ||: :||, modulacije — bez nota i
+  snimki s proba). U gornjoj traci dodirni "Aa/👁" za povećanje/smanjenje
+  prikaza te skrivanje Akorda, Napomena ili Boja teksta po želji.
